@@ -1,0 +1,1417 @@
+
+SERVICE MANAGEMENT, PROJECT OPERATIONS, PROCUREMENT & ACCOUNTS MANAGEMENT SYSTEM
+Complete Project Documentation – Final Updated Version
+Project Type: Mobile Application + Web-Based Admin Panel
+Industry: Electrical, Lift, Inverter, Plumbing, Construction & Maintenance Services
+Target Users: Individual Customers, Builders, Contractors, Construction Companies, Field Employees, Admin, Purchase and Accounts Departments
+Platforms: Android, iOS and Web Application
+
+1. PROJECT OVERVIEW
+The proposed project is a complete Service Management, Project Operations, Procurement and Accounts Management System designed for companies providing Electrical, Lift, Inverter, Plumbing and other maintenance services.
+The company works with individual residential customers as well as large builders, contractors, construction companies, commercial establishments and industrial customers.
+The organization has multiple employees and technicians working across different locations in Tamil Nadu. The company also has separate office departments such as Admin, Purchase and Accounts.
+The proposed system will connect all these departments through one centralized digital platform.
+The application will manage the complete business process, starting from customer enquiry and service booking to employee assignment, product requirements, purchasing, service completion, billing, payment collection and financial reporting.
+The system will consist of:
+Customer Mobile Application.
+Field Employee Mobile Application.
+Office Web-Based Admin Panel.
+Centralized Backend API.
+Centralized Database and File Storage.
+The main objective is to eliminate manual paperwork, reduce communication gaps between departments and maintain all business operations in one system.
+2. PROJECT OBJECTIVES
+Manage individual and business customers.
+Manage builders, contractors and construction companies.
+Maintain multiple projects and construction sites.
+Receive and manage customer enquiries.
+Schedule customer meetings and appointments.
+Manage service bookings.
+Assign technicians and field employees.
+Track field service activities.
+Maintain product and material requirements.
+Manage centralized product purchasing.
+Support urgent local shop purchases through bill photo uploads.
+Send local purchase bills directly to Accounts.
+Compare supplier prices.
+Manage purchase orders and deliveries.
+Generate GST invoices and estimates.
+Maintain customer payments and outstanding balances.
+Manage supplier payments and employee reimbursements.
+Maintain income, expenses and purchase accounts.
+Manage complaints and service history.
+Provide management with consolidated business reports.
+3. APPLICATION STRUCTURE
+3.1 Customer Mobile Application
+Used by:
+Individual Customers.
+Residential Customers.
+Builders.
+Contractors.
+Commercial Customers.
+Corporate Customers.
+3.2 Field Employee Mobile Application
+Used by:
+Electricians.
+Lift Technicians.
+Inverter Technicians.
+Plumbing Technicians.
+Service Engineers.
+Field Supervisors.
+3.3 Office Web Admin Panel
+Used by:
+Super Admin / Owner.
+Management.
+Admin Department.
+Purchase Department.
+Accounts Department.
+3.4 Centralized Backend System
+The backend will connect the mobile applications and web panel to a common database.
+All customer details, projects, service jobs, employee activities, product requests, purchases, invoices, payments and complaints will be stored centrally.
+4. USER ROLES & DEPARTMENT MANAGEMENT
+4.1 Super Admin / Company Owner
+The Super Admin has complete access to the system.
+Features:
+View overall business dashboard.
+Manage all departments.
+Manage admin users.
+Manage employees and technicians.
+Manage customers and business clients.
+Manage builders and contractors.
+View all projects and sites.
+View all service bookings.
+Monitor purchase requests.
+View supplier comparisons.
+Monitor purchases and deliveries.
+View invoices and payments.
+View income and expenses.
+View employee performance.
+View branch-wise and project-wise reports.
+Configure permissions and company settings.
+4.2 Admin Department
+The Admin Department manages daily business operations.
+Features:
+Register new enquiries.
+Manage customer records.
+Manage builder and contractor records.
+Create projects and sites.
+Schedule customer meetings.
+Manage follow-ups.
+Create service bookings.
+Assign technicians.
+Assign employees to projects.
+Monitor field work.
+Review completion reports.
+Manage complaints.
+Create product requirements.
+Coordinate with Purchase and Accounts Departments.
+4.3 Purchase Department
+The Purchase Department manages centralized purchasing operations.
+Features:
+Receive product requests.
+Review requested products and quantities.
+Check the product catalogue.
+Search suppliers.
+Compare supplier prices.
+Compare availability and delivery time.
+Select suppliers.
+Obtain purchase approvals where required.
+Create purchase orders.
+Update purchase status.
+Record purchased products.
+Update product delivery.
+Upload supplier bills.
+Send purchase records to Accounts.
+4.4 Accounts Department
+The Accounts Department maintains the company's financial records.
+Features:
+Generate GST Tax Invoices.
+Generate estimates and quotations.
+Record customer payments.
+Maintain outstanding balances.
+Verify centralized purchase bills.
+Receive local purchase bill photos.
+Verify employee purchase entries.
+Maintain supplier payments.
+Manage employee reimbursements.
+Record income and expenses.
+Maintain purchase accounts.
+Generate daily, monthly and yearly reports.
+4.5 Field Employee / Technician
+Every field employee will have an individual mobile application login.
+Features:
+View assigned service jobs.
+View customer details.
+View builder and project site details.
+View service location.
+Check in at customer locations.
+Start and update work.
+Request products and materials.
+View product request status.
+Upload work photographs.
+Record materials used.
+Upload local purchase bill photos.
+Submit work completion reports.
+Record payment collection details, if permitted.
+View previous job history.
+4.6 Customer
+Customers can register and access their service information.
+Features:
+Register and login.
+Submit service enquiries.
+Request service appointments.
+View service booking details.
+Track service status.
+Register complaints.
+Upload photos.
+View technician assignment details.
+View estimates and invoices.
+Download PDF invoices.
+View payment history.
+View pending balances.
+Receive notifications.
+5. CUSTOMER MANAGEMENT MODULE
+The system will maintain a centralized customer database.
+5.1 Customer Types
+Individual / Residential Customer.
+Builder.
+Contractor.
+Construction Company.
+Commercial Customer.
+Corporate Customer.
+Industrial Customer.
+Apartment / Association.
+Other Business Customer.
+5.2 Individual Customer Registration
+Fields:
+Customer ID.
+Customer Name.
+Mobile Number.
+WhatsApp Number.
+Email Address.
+Customer Type.
+Door Number.
+Street.
+Area.
+City.
+District.
+State.
+PIN Code.
+Service Address.
+Customer Location.
+Registration Date.
+5.3 Business Customer Registration
+Fields:
+Business Customer ID.
+Company / Business Name.
+Contact Person.
+Mobile Number.
+WhatsApp Number.
+Email Address.
+Company Type.
+GSTIN.
+Billing Address.
+Office Address.
+City.
+District.
+State.
+PIN Code.
+Payment Terms.
+Credit Period, if applicable.
+Assigned Account Manager.
+Remarks.
+5.4 Customer Management Features
+Search customers by name and phone number.
+Maintain customer contact details.
+Maintain multiple service addresses.
+View previous service history.
+View project history.
+View invoices.
+View payment records.
+View pending balances.
+View complaints.
+View quotations.
+6. BUILDER & CONTRACTOR MANAGEMENT
+The company works with large Builders, Contractors and Construction Companies. A separate management module will be provided for these customers.
+6.1 Builder / Contractor Registration
+Fields:
+Builder ID.
+Builder / Contractor Name.
+Company Name.
+Contact Person.
+Mobile Number.
+WhatsApp Number.
+Email Address.
+GSTIN.
+Office Address.
+Billing Address.
+Payment Terms.
+Credit Period.
+Assigned Account Manager.
+Remarks.
+6.2 Multiple Project Management
+One builder or contractor may have multiple construction projects.
+The system must allow the creation of multiple projects under one customer account.
+Example Projects:
+Residential Apartment Project.
+Commercial Building Project.
+Office Building Project.
+Individual House Construction.
+Industrial Building Project.
+6.3 Project Registration
+Fields:
+Project ID.
+Project Name.
+Builder / Contractor Name.
+Project Category.
+Project Description.
+Project Address.
+City.
+District.
+State.
+Site Contact Person.
+Site Contact Number.
+Project Start Date.
+Expected Completion Date.
+Project Manager.
+Assigned Employees.
+Project Status.
+6.4 Multiple Site Management
+A single project may contain multiple service locations or sites.
+Each site must maintain:
+Site ID.
+Project ID.
+Site Name.
+Site Address.
+Site Contact Person.
+Site Contact Number.
+Assigned Employees.
+Service Requirements.
+Material Requirements.
+Work Progress.
+Site Photos.
+Quotations.
+Invoices.
+Payments.
+Outstanding Balance.
+6.5 Project-wise Service Management
+The company can manage electrical, lift, inverter and plumbing services separately for each project or site.
+Features:
+Create site-specific service jobs.
+Assign technicians.
+Maintain work progress.
+Record material requirements.
+Upload work photos.
+Maintain work completion reports.
+Generate project-wise quotations.
+Generate site-wise invoices.
+Track project payments.
+View project financial summaries.
+7. ENQUIRY & LEAD MANAGEMENT
+Enquiries can be received through:
+Phone Calls.
+Website.
+Mobile Application.
+WhatsApp.
+Direct Office Visits.
+Referrals.
+Advertisements.
+Other Sources.
+7.1 Enquiry Registration
+Fields:
+Enquiry ID.
+Customer Name.
+Mobile Number.
+WhatsApp Number.
+Customer Type.
+Service Category.
+Project / Site, if applicable.
+Service Description.
+Customer Address.
+Enquiry Source.
+Enquiry Date.
+Assigned Admin.
+Follow-up Date.
+Expected Service Date.
+Remarks.
+7.2 Enquiry Status
+New Enquiry.
+Contacted.
+Interested.
+Meeting Scheduled.
+Quotation Sent.
+Waiting for Approval.
+Approved.
+Service Booking Created.
+Rejected.
+Follow-up Required.
+7.3 Follow-up Management
+Schedule follow-up dates.
+Record call discussions.
+Maintain meeting details.
+Assign leads to employees.
+View pending follow-ups.
+Convert approved enquiries into service bookings.
+8. SERVICE CATEGORY MANAGEMENT
+The company can manage multiple service categories.
+8.1 Electrical Services
+Electrical Wiring.
+Electrical Installation.
+Electrical Repair.
+Switch and Socket Replacement.
+Lighting Installation.
+Electrical Maintenance.
+Commercial Electrical Work.
+8.2 Lift Services
+Lift Installation.
+Lift Maintenance.
+Lift Repair.
+Lift Inspection.
+Emergency Service.
+8.3 Inverter Services
+Inverter Installation.
+Battery Installation.
+Inverter Repair.
+Battery Replacement.
+Regular Maintenance.
+8.4 Plumbing Services
+Pipe Installation.
+Water Leakage Repair.
+Plumbing Maintenance.
+Bathroom Plumbing.
+Commercial Plumbing.
+8.5 Service Configuration
+Admin can:
+Add service categories.
+Edit service categories.
+Enable or disable categories.
+Add descriptions.
+Configure default service charges.
+Configure service units.
+Maintain category-wise pricing.
+9. SERVICE BOOKING & JOB MANAGEMENT
+After customer approval, Admin can create a service booking.
+9.1 Service Booking Fields
+Service Job ID.
+Customer ID.
+Customer Name.
+Customer Type.
+Builder / Contractor Name, if applicable.
+Project ID, if applicable.
+Site ID, if applicable.
+Contact Number.
+WhatsApp Number.
+Service Address.
+Service Category.
+Work Description.
+Booking Date.
+Preferred Service Date.
+Assigned Employee.
+Assigned Technician.
+Estimated Amount.
+Customer Agreed Amount.
+Advance Amount.
+Pending Amount.
+Job Priority.
+Job Status.
+9.2 Job Status
+New.
+Assigned.
+Accepted.
+On the Way.
+Checked In.
+Work Started.
+Work on Hold.
+Work Completed.
+Payment Pending.
+Closed.
+Cancelled.
+9.3 Multiple Employee Assignment
+For larger projects, multiple technicians can be assigned to one job.
+The system must maintain:
+Employee Name.
+Employee ID.
+Assignment Date.
+Assignment Time.
+Project / Site.
+Job Details.
+Work Status.
+Individual Work Activity.
+10. FIELD EMPLOYEE MOBILE APPLICATION
+The Field Employee App will be used by technicians working at customer locations and construction sites.
+10.1 Employee Dashboard
+Today's Assigned Jobs.
+Pending Jobs.
+Accepted Jobs.
+Active Jobs.
+Completed Jobs.
+Product Requests.
+Local Purchase Bill Upload.
+Payment Collection Summary.
+10.2 Field Work Process
+Employee logs into the mobile application.
+Views assigned jobs.
+Opens customer details.
+Views project or site details, if applicable.
+Views the service address.
+Visits the location.
+Performs check-in.
+Starts the assigned work.
+Updates work details.
+Requests required materials.
+Uploads before and after photographs.
+Records materials used.
+Updates final service amount.
+Marks the work as completed.
+Submits the work completion report.
+10.3 GPS Check-in
+The application can record:
+Check-in Date.
+Check-in Time.
+GPS Coordinates.
+Employee ID.
+Related Service Job.
+Location tracking should be permission-based. Continuous live tracking can be added as a future enhancement.
+10.4 Work Photo Upload
+Employees can upload:
+Before Work Photos.
+During Work Photos.
+After Work Photos.
+Equipment Photos.
+Material Photos.
+Other Supporting Photos.
+10.5 Work Completion Report
+Job ID.
+Employee Name.
+Customer Name.
+Project / Site.
+Work Description.
+Work Start Time.
+Completion Time.
+Materials Used.
+Additional Charges.
+Photos.
+Payment Details.
+Employee Remarks.
+11. PRODUCT CATALOGUE & MATERIAL MANAGEMENT
+A centralized product catalogue will maintain products and materials used by the company.
+11.1 Product Details
+Product ID.
+Product Name.
+Product Category.
+Brand.
+Model Number.
+Product Description.
+Technical Specifications.
+Unit.
+Standard Price.
+Preferred Supplier.
+Product Image.
+Active / Inactive Status.
+11.2 Product Categories
+Electrical Materials.
+Wires and Cables.
+Switches and Sockets.
+Lighting Products.
+Lift Components.
+Inverter Equipment.
+Batteries.
+Plumbing Materials.
+Tools and Accessories.
+Other Products.
+11.3 Product Catalogue Features
+Search products.
+Filter by category.
+View specifications.
+View supplier details.
+Compare supplier prices.
+View previous purchase prices.
+Maintain preferred suppliers.
+Maintain purchase history.
+12. PRODUCT / MATERIAL REQUEST MANAGEMENT
+Field employees may require materials for customer service jobs or construction projects.
+The employee can submit a Product Request through the mobile application.
+12.1 Product Request Fields
+Request ID.
+Employee ID.
+Employee Name.
+Service Job ID.
+Customer Name.
+Project ID.
+Site ID.
+Product Name.
+Product Category.
+Brand / Model.
+Product Specifications.
+Required Quantity.
+Unit.
+Product Image.
+Request Reason.
+Required Date.
+Urgency Level.
+Remarks.
+12.2 Product Request Workflow
+Employee identifies a required product.
+Employee submits the Product Request.
+Admin reviews the requirement.
+Purchase Department receives the request.
+Product Catalogue is checked.
+Suppliers and prices are compared.
+Approval is obtained if required.
+Purchase Order is generated.
+Purchase Department purchases the product.
+Delivery details are updated.
+Product is handed over to the employee or site.
+Accounts verifies the supplier bill.
+12.3 Purchase Request Status
+Draft.
+Submitted.
+Pending Admin Review.
+Approved.
+Sent to Purchase Department.
+Price Comparison.
+Awaiting Approval.
+Purchase Order Created.
+Ordered.
+Purchased.
+Partially Delivered.
+Delivered.
+Rejected.
+Cancelled.
+13. SUPPLIER COMPARISON & CENTRALIZED PURCHASING
+The Purchase Department can compare products and supplier prices.
+13.1 Supplier Comparison Details
+Product Name.
+Brand.
+Model.
+Supplier Name.
+Supplier Price.
+Tax Details.
+Availability.
+Delivery Time.
+Warranty.
+Total Purchase Cost.
+Example:
+Supplier
+Product
+Price
+Supplier A
+Electrical Cable
+₹1,500
+Supplier B
+Electrical Cable
+₹1,420
+Supplier C
+Electrical Cable
+₹1,480
+
+The Purchase Department can choose a supplier based on price, quality, availability, delivery time and warranty.
+13.2 Purchase Approval
+The company can configure purchase approval limits.
+For example:
+Small purchases: Purchase Department approval.
+Large purchases: Management approval.
+Special purchases: Authorized management approval.
+13.3 Purchase Order
+Fields:
+Purchase Order Number.
+Request ID.
+Supplier Details.
+Product Details.
+Quantity.
+Rate.
+Tax Details.
+Total Amount.
+Expected Delivery Date.
+Delivery Location.
+Purchase Terms.
+13.4 Product Delivery
+Ordered Quantity.
+Received Quantity.
+Pending Quantity.
+Delivery Date.
+Received By.
+Delivery Remarks.
+Supporting Documents.
+14. LOCAL SHOP PURCHASE – DIRECT BILL PHOTO UPLOAD
+This is a separate and simplified workflow.
+Field employees sometimes need small products or urgent materials from nearby local shops.
+For these purchases, the employee does not need to create a formal Purchase Request or wait for a Purchase Order.
+The employee simply captures the shop bill using the mobile phone and uploads it through the application.
+The uploaded bill must be directly available to the Accounts Department.
+14.1 Employee Mobile App Option
+A separate option will be available:
+Local Purchase – Upload Bill
+14.2 Employee Workflow
+Employee purchases the required product from a nearby local shop.
+Employee opens the mobile application.
+Selects Local Purchase – Upload Bill.
+Opens the camera.
+Takes a clear photo of the purchase bill.
+Optionally selects an existing bill photo from Gallery.
+Selects the related Service Job or Project, if applicable.
+Enters optional remarks.
+Clicks Submit.
+The bill photo is immediately sent to the Accounts Department dashboard.
+14.3 Local Purchase Entry Fields
+Local Purchase ID – Automatic.
+Employee ID – Automatic.
+Employee Name – Automatic.
+Purchase Date – Automatic.
+Bill Photo – Mandatory.
+Shop Name – Optional.
+Bill Number – Optional.
+Purchase Amount – Optional.
+Service Job ID – Optional.
+Project ID – Optional.
+Site ID – Optional.
+Purchase Description – Optional.
+Remarks – Optional.
+The employee should not be forced to enter unnecessary details. The bill photograph is the primary required information.
+14.4 Accounts Department Workflow
+When an employee uploads a bill, Accounts Department receives a new notification.
+Accounts users can:
+View Bill Photo.
+Download Bill.
+Verify Bill Details.
+Enter Shop Name.
+Enter Bill Number.
+Enter Purchase Date.
+Enter Product Details.
+Enter Quantity.
+Enter Purchase Amount.
+Record Tax Details, if applicable.
+Link to a Service Job or Project.
+Add Accounts Remarks.
+Mark as Verified.
+Record the Expense / Purchase Transaction.
+14.5 Local Purchase Status
+Submitted.
+Pending Accounts Review.
+Verified.
+Rejected.
+Completed.
+14.6 Local Purchase Accounting Rules
+Bill photo upload is mandatory.
+Formal Purchase Order is not required.
+Purchase Department approval is not mandatory for this simple workflow.
+Accounts Department directly verifies the uploaded bill.
+Original bill photo must be preserved.
+Purchase record must be linked to the employee.
+Related job or project can be linked when available.
+If the employee paid personally, Accounts can record reimbursement.
+If the company paid directly, Accounts can record the relevant expense or purchase.
+Duplicate bill checks should be implemented.
+This workflow replaces sending bill photographs through informal WhatsApp groups.
+15. QUOTATION & ESTIMATE MANAGEMENT
+The company can prepare quotations before starting service work.
+Fields:
+Quotation Number.
+Customer Details.
+Builder / Contractor Details, if applicable.
+Project / Site Details.
+Product / Service Description.
+Quantity.
+Unit Price.
+Labour Charges.
+Material Charges.
+Additional Charges.
+Discount.
+Total Amount.
+Validity Date.
+Terms and Conditions.
+Quotation Status:
+Draft.
+Sent.
+Viewed.
+Approved.
+Rejected.
+Expired.
+Approved quotations can be converted into service bookings or project work orders.
+16. GST INVOICE & ESTIMATE MANAGEMENT
+The system must support two different document options.
+16.1 GST Tax Invoice
+Fields:
+Company Name.
+Company Address.
+Company GSTIN.
+Invoice Number.
+Invoice Date.
+Customer Name.
+Customer Address.
+Customer GSTIN, where applicable.
+Project / Site Reference, if applicable.
+Service Description.
+HSN / SAC, as applicable.
+Taxable Amount.
+Applicable GST Rate.
+CGST.
+SGST or IGST, as applicable.
+Total Invoice Amount.
+Amount Received.
+Balance Amount.
+Payment Terms.
+Authorized Signature.
+16.2 Estimate / Quotation
+Fields:
+Estimate Number.
+Estimate Date.
+Customer Name.
+Contact Number.
+Service Address.
+Project / Site, if applicable.
+Work Description.
+Labour Charges.
+Material Charges.
+Additional Charges.
+Discount.
+Total Estimate.
+Terms and Conditions.
+The document must be clearly marked as ESTIMATE or QUOTATION. It must not be represented as a GST Tax Invoice.
+16.3 Invoice Number Management
+The system will generate unique document numbers.
+Example:
+GST-2026-0001.
+EST-2026-0001.
+REC-2026-0001.
+PUR-2026-0001.
+PR-2026-0001.
+The numbering format and financial year configuration can be customized.
+16.4 Invoice Actions
+View Invoice.
+Download PDF.
+Print Invoice.
+Share through WhatsApp.
+Send SMS Notification.
+Record Payment.
+View Balance.
+View Invoice History.
+17. CUSTOMER PAYMENT MANAGEMENT
+The system will maintain customer payment records.
+17.1 Payment Modes
+Cash.
+UPI.
+Bank Transfer.
+Cheque.
+Online Payment Gateway.
+Other approved payment methods.
+17.2 Payment Entry Fields
+Payment ID.
+Customer ID.
+Invoice Number.
+Service Job ID.
+Project ID, if applicable.
+Payment Date.
+Payment Mode.
+Transaction Reference.
+Amount Received.
+Received By.
+Remarks.
+17.3 Payment Status
+Unpaid.
+Partially Paid.
+Paid.
+Overdue.
+Refunded, where applicable.
+17.4 Payment Calculation
+Balance Amount = Invoice Total − Total Payments Received.
+Example:
+Description
+Amount
+Service Amount
+₹10,000
+GST at 18% (example)
+₹1,800
+Total Amount
+₹11,800
+Advance Received
+₹5,000
+Balance Amount
+₹6,800
+
+The balance should be automatically recalculated after every payment.
+18. PROJECT-WISE & CUSTOMER-WISE BILLING
+For individual customers, billing can be generated against the relevant service job.
+For Builders and Contractors, billing can be generated based on:
+Project.
+Site.
+Work Order.
+Service Job.
+Milestone, where configured.
+The system should support:
+Advance Billing.
+Partial Billing.
+Multiple Invoices for One Project.
+Site-wise Billing.
+Project-wise Payment History.
+Customer-wise Outstanding.
+Project-wise Outstanding.
+Every invoice must be linked to its relevant customer and, where applicable, project and site.
+19. ACCOUNTS MANAGEMENT MODULE
+The Accounts Department will maintain all company financial transactions.
+19.1 Income Management
+Customer Service Payments.
+Project Payments.
+Advance Payments.
+Other Business Income.
+19.2 Expense Management
+Employee Salary.
+Travel Expenses.
+Fuel Expenses.
+Office Rent.
+Electricity Bills.
+Maintenance Expenses.
+Local Shop Purchases.
+Other Business Expenses.
+19.3 Accounts Entry Fields
+Transaction ID.
+Transaction Date.
+Transaction Type.
+Category.
+Description.
+Amount.
+Payment Mode.
+Reference Number.
+Related Customer.
+Related Project.
+Entered By.
+Supporting Document.
+19.4 Financial Reports
+Daily Income.
+Daily Expenses.
+Monthly Income.
+Monthly Expenses.
+Total Customer Collections.
+Project-wise Collections.
+Outstanding Payments.
+Purchase Expenses.
+Supplier Payments.
+Employee Reimbursements.
+Profit and Loss Summary.
+Financial reports should distinguish actual cash collections, outstanding receivables and accounting income.
+20. SUPPLIER & PURCHASE BILL MANAGEMENT
+20.1 Supplier Registration
+Fields:
+Supplier ID.
+Supplier Name.
+Contact Number.
+WhatsApp Number.
+Email.
+Address.
+GSTIN.
+Supplier Category.
+20.2 Centralized Purchase Bill Details
+Purchase ID.
+Purchase Order Number.
+Supplier Name.
+Supplier Bill Number.
+Purchase Date.
+Product Details.
+Quantity.
+Unit Price.
+Tax Details.
+Total Amount.
+Payment Status.
+Payment Mode.
+Uploaded Bill.
+20.3 Accounts Actions
+Verify Supplier Bill.
+Record Purchase Amount.
+Record Supplier Payment.
+Maintain Supplier Outstanding.
+Upload Supporting Documents.
+Generate Purchase Reports.
+21. EMPLOYEE REIMBURSEMENT MANAGEMENT
+If an employee purchases products using personal money, the Accounts Department must be able to maintain reimbursement records.
+Fields:
+Reimbursement ID.
+Employee Name.
+Local Purchase ID.
+Bill Reference.
+Amount Paid by Employee.
+Approved Amount.
+Reimbursement Date.
+Payment Mode.
+Reimbursement Status.
+Status:
+Pending.
+Verified.
+Approved.
+Paid.
+Rejected.
+This module is required only when employees pay from their own funds and request repayment.
+22. COMPLAINT MANAGEMENT MODULE
+Customers can register complaints through the mobile application.
+22.1 Complaint Registration
+Complaint ID.
+Customer Name.
+Mobile Number.
+Service Category.
+Related Service Job.
+Project / Site, if applicable.
+Complaint Description.
+Complaint Photos.
+Complaint Date.
+Complaint Location.
+Priority.
+Assigned Technician.
+22.2 Complaint Status
+New Complaint.
+Under Review.
+Assigned.
+In Progress.
+Resolved.
+Closed.
+Reopened.
+Admin can assign technicians, update the complaint status, add remarks and upload resolution photographs.
+23. CUSTOMER MOBILE APPLICATION
+23.1 Customer Registration & Login
+Mobile Number Registration.
+OTP Verification, if configured.
+Customer Profile.
+Residential / Business Customer Type.
+Multiple Service Addresses.
+23.2 Customer Features
+Service Enquiry.
+Service Booking.
+Service Category Selection.
+Service Description.
+Preferred Appointment Date.
+Address Selection.
+Photo Upload.
+Booking Status.
+Technician Assignment Details.
+Complaint Registration.
+Service History.
+Estimate Viewing.
+Invoice PDF Download.
+Payment History.
+Outstanding Balance.
+Notifications.
+23.3 Business Customer Features
+Builders and Contractors can access their business account and view:
+Company Profile.
+Projects.
+Construction Sites.
+Service Requests.
+Project Work Status.
+Quotations.
+Invoices.
+Payments.
+Project-wise Outstanding.
+These features can be enabled according to the customer's assigned permissions.
+24. WHATSAPP, SMS & PUSH NOTIFICATIONS
+24.1 WhatsApp Notifications
+Subject to WhatsApp Business Platform configuration:
+Enquiry Confirmation.
+Booking Confirmation.
+Technician Assignment.
+Service Completion.
+Invoice PDF Sharing.
+Payment Receipt.
+Payment Reminder.
+Complaint Status Update.
+24.2 SMS Notifications
+Subject to SMS gateway configuration and applicable messaging requirements:
+Registration Confirmation.
+Enquiry Confirmation.
+Booking Confirmation.
+Technician Visit.
+Payment Received.
+Outstanding Payment Reminder.
+Complaint Updates.
+24.3 Push Notifications
+Firebase Cloud Messaging can be used for:
+New Job Assignment.
+Product Request Updates.
+Local Purchase Bill Submission Confirmation.
+Purchase Delivery Updates.
+Customer Booking Updates.
+Payment Notifications.
+Complaint Updates.
+25. WEB-BASED OFFICE ADMIN PANEL
+The office staff will use a computer or laptop to manage the business.
+25.1 Admin Dashboard
+Total Customers.
+New Enquiries.
+Pending Follow-ups.
+Total Builders / Contractors.
+Active Projects.
+Total Sites.
+Today's Service Bookings.
+Unassigned Jobs.
+Active Employees.
+Completed Services.
+Pending Complaints.
+25.2 Purchase Dashboard
+New Product Requests.
+Pending Approvals.
+Supplier Comparisons.
+Purchase Orders.
+Ordered Products.
+Pending Deliveries.
+Completed Purchases.
+25.3 Accounts Dashboard
+Today's Collections.
+Total Income.
+Total Expenses.
+Customer Outstanding.
+Supplier Outstanding.
+Pending Local Purchase Bills.
+Pending Supplier Bill Verification.
+Employee Reimbursement Pending.
+GST Invoice Summary.
+Purchase Summary.
+25.4 Management Dashboard
+Total Business Revenue.
+Customer Collections.
+Project-wise Revenue.
+Total Expenses.
+Purchase Summary.
+Employee Performance.
+Branch-wise Performance.
+Service Completion Reports.
+Pending Receivables.
+Business Performance.
+26. MULTI-LOCATION MANAGEMENT
+The company may provide services across multiple districts and cities in Tamil Nadu.
+The system should support:
+Branch Management.
+Service Location Management.
+District and City Management.
+Employee Location Assignment.
+Project Site Management.
+Location-wise Job Assignment.
+Branch-wise Purchase Tracking.
+Project-wise Reporting.
+Branch-wise Financial Reports.
+The company can manage multiple technicians from a central office even if separate branch offices are not available.
+27. REPORTS & EXPORT MANAGEMENT
+27.1 Customer Reports
+Customer List.
+Business Customer List.
+Builder / Contractor Report.
+Customer Service History.
+Customer Outstanding Report.
+27.2 Project Reports
+Project List.
+Site List.
+Project Work Progress.
+Site-wise Service Report.
+Project-wise Billing.
+Project-wise Collection.
+Project-wise Outstanding.
+27.3 Employee Reports
+Employee Work Report.
+Assigned Jobs.
+Completed Jobs.
+Attendance, if implemented.
+Material Usage.
+Local Purchase Report.
+27.4 Purchase Reports
+Product Request Report.
+Supplier Comparison Report.
+Purchase Order Report.
+Central Purchase Report.
+Local Purchase Bill Report.
+Purchase Bill Verification Report.
+Employee Reimbursement Report.
+Supplier Outstanding Report.
+27.5 Accounts Reports
+Daily Income.
+Daily Expenses.
+Monthly Income.
+Monthly Expenses.
+GST Invoice Report.
+Estimate Report.
+Customer Payment Report.
+Supplier Payment Report.
+Outstanding Report.
+27.6 Export Formats
+PDF.
+Excel.
+Print.
+28. USER PERMISSIONS & SECURITY
+The system will implement Role-Based Access Control.
+Examples:
+Field Employees can view assigned jobs and submit product requests.
+Field Employees can upload local purchase bills.
+Admin users can manage customers, projects and service bookings.
+Purchase users can manage product requests and centralized purchases.
+Accounts users can verify bills and maintain financial records.
+Only authorized users can generate or cancel invoices.
+Management can access consolidated reports.
+Security Requirements
+Secure Authentication.
+Password Hashing.
+OTP Verification, if configured.
+Role-Based Authorization.
+Secure API Access.
+Secure File Upload.
+Database Backup.
+Audit Logs.
+Session Management.
+HTTPS Communication.
+Financial Transaction History.
+Financial records and purchase documents must retain an audit trail. Ordinary users should not be allowed to permanently delete approved transactions.
+29. SUGGESTED DATABASE COLLECTIONS
+The following MongoDB collections can be used.
+User Management
+users
+roles
+permissions
+employees
+branches
+Customer Management
+customers
+customer_addresses
+business_customers
+builders
+contractors
+Project Management
+projects
+project_sites
+project_employees
+project_activities
+Enquiry & Service Management
+enquiries
+enquiry_followups
+service_categories
+service_bookings
+employee_assignments
+job_activities
+work_photos
+Product & Purchase Management
+products
+product_categories
+product_requests
+product_request_items
+suppliers
+supplier_products
+supplier_price_comparisons
+purchase_orders
+purchase_order_items
+purchase_deliveries
+local_purchase_entries
+purchase_bills
+purchase_bill_items
+employee_reimbursements
+Billing & Accounts
+quotations
+invoices
+invoice_items
+customer_payments
+payment_receipts
+supplier_payments
+expenses
+stock_transactions
+Support & System
+complaints
+notifications
+audit_logs
+company_settings
+All collections must maintain appropriate references to customers, employees, projects, sites, service jobs, purchase requests, invoices and financial transactions.
+30. COMPLETE BUSINESS WORKFLOWS
+A. Individual Customer Service Workflow
+Customer Enquiry → Admin Follow-up → Appointment → Quotation → Customer Approval → Service Booking → Technician Assignment → Field Visit → Work Completion → Invoice → Payment → Service Closure.
+B. Builder / Contractor Project Workflow
+Builder Registration → Project Creation → Site Creation → Service Requirement → Work Assignment → Material Requirement → Work Progress → Site Completion → Project-wise Billing → Payment Collection → Project Reports.
+C. Centralized Product Purchase Workflow
+Employee Product Request → Admin Review → Purchase Department → Supplier Comparison → Approval, if required → Purchase Order → Product Purchase → Delivery Update → Accounts Bill Verification → Supplier Payment.
+D. Local Shop Purchase Workflow
+Employee Purchases Product → Captures Bill Photo → Uploads through Mobile App → Accounts Dashboard Notification → Accounts Verifies Bill → Purchase / Expense Entry → Reimbursement, if applicable → Completed.
+E. Customer Complaint Workflow
+Customer Registers Complaint → Admin Reviews → Technician Assigned → Work Visit → Resolution → Photo Upload → Customer Notification → Complaint Closed.
+F. Payment Workflow
+Invoice Generated → Customer Makes Advance / Partial Payment → Accounts Records Payment → Balance Automatically Updated → Final Payment → Invoice Marked Paid.
+31. TECHNOLOGY STACK
+Component
+Technology
+Customer Mobile App
+React Native
+Employee Mobile App
+React Native
+Programming Language
+TypeScript
+Web Admin Panel
+React.js
+Web UI
+Tailwind CSS
+Backend
+Node.js
+API Framework
+Express.js
+Database
+MongoDB
+Database ODM
+Mongoose
+Authentication
+JWT / OTP
+Push Notifications
+Firebase FCM
+File Storage
+Cloud Object Storage
+PDF Generation
+PDF Generation Library
+Maps & Location
+Maps / GPS APIs
+WhatsApp
+WhatsApp Business Platform
+SMS
+SMS Gateway
+Hosting
+Cloud VPS / Cloud Hosting
+Version Control
+Git / GitHub
+
+32. DEVELOPMENT PHASES
+Phase 1 – Authentication & Basic Management
+Project Setup.
+User Authentication.
+Role Management.
+Employee Management.
+Customer Management.
+Service Category Management.
+Phase 2 – Enquiry & Customer Management
+Enquiry Registration.
+Lead Management.
+Follow-up Management.
+Meeting Scheduling.
+Customer Profile.
+Builder / Contractor Management.
+Phase 3 – Project & Service Management
+Project Creation.
+Multiple Site Management.
+Service Booking.
+Employee Assignment.
+Job Status Management.
+Field Employee App.
+GPS Check-in.
+Work Photo Upload.
+Phase 4 – Product & Procurement Management
+Product Catalogue.
+Product Requests.
+Admin Review.
+Supplier Management.
+Supplier Price Comparison.
+Purchase Orders.
+Delivery Management.
+Local Purchase Bill Photo Upload.
+Accounts Bill Verification.
+Phase 5 – Billing & Accounts
+Quotations.
+Estimates.
+GST Invoices.
+Payment Collection.
+Outstanding Balances.
+Supplier Bills.
+Supplier Payments.
+Employee Reimbursements.
+Income and Expenses.
+Phase 6 – Customer App & Complaints
+Customer Registration.
+Customer Login.
+Service Enquiry.
+Service Booking.
+Project Access for Business Customers.
+Complaint Registration.
+Invoice Access.
+Payment Information.
+Phase 7 – Notifications & Reports
+WhatsApp Integration.
+SMS Integration.
+Push Notifications.
+Management Dashboard.
+Project Reports.
+Purchase Reports.
+Accounts Reports.
+PDF / Excel Export.
+Testing and Deployment.
+33. FUTURE ENHANCEMENTS
+The following features can be introduced in future versions:
+Live Employee Tracking.
+Route Optimization.
+Automatic Technician Allocation.
+Advanced Inventory Management.
+Employee Attendance.
+Payroll Management.
+Annual Maintenance Contract (AMC).
+Recurring Maintenance Reminders.
+Online Payment Gateway.
+Advanced Business Analytics.
+Multi-Branch Accounting.
+Customer Feedback and Ratings.
+Tamil and English Language Support.
+Automated Purchase Suggestions.
+Supplier Performance Analysis.
+34. EXPECTED PROJECT OUTCOME
+After implementation, the company will have one centralized platform for managing its complete business operations.
+The company can:
+Manage individual and business customers.
+Manage builders and contractors.
+Maintain multiple projects and sites.
+Manage service enquiries and bookings.
+Assign technicians across Tamil Nadu.
+Track field work and completion.
+Request and purchase products.
+Compare suppliers and prices.
+Manage urgent local shop purchases through bill photo uploads.
+Send purchase bills directly to Accounts.
+Maintain supplier bills and employee reimbursements.
+Generate GST invoices and estimates.
+Track customer payments and outstanding balances.
+Maintain company income and expenses.
+Manage customer complaints.
+Generate project-wise, service-wise and financial reports.
+The system will reduce manual paperwork, avoid scattered information in WhatsApp groups, improve coordination between departments and provide accurate business and financial records.
+35. CLIENT CONFIRMATION & FINAL SCOPE
+The following details should be confirmed before development begins:
+Total number of employees and technicians.
+Number of office users.
+Number of branches or service locations.
+Whether Customer Mobile App is required in the first release.
+Whether Builders and Contractors need separate login access.
+Number of projects and sites to be managed.
+Whether employees can collect customer payments.
+Who is authorized to generate invoices.
+Company GST details and invoice configuration.
+Product catalogue requirements.
+Supplier comparison requirements.
+Purchase approval limits.
+Whether local purchase bill photo upload should be available to all field employees.
+Whether local purchase reimbursement is required.
+Whether inventory and stock management are required in Phase 1.
+WhatsApp Business API and SMS provider requirements.
+Whether online payment collection is required.
+Whether GPS check-in is mandatory.
+Whether Tamil and English language support is required.
+36. FINAL PROJECT DELIVERABLES
+Customer Mobile Application.
+Field Employee Mobile Application.
+Web-Based Admin Panel.
+Super Admin Management Module.
+Admin Department Module.
+Purchase Department Module.
+Accounts Department Module.
+Builder and Contractor Management Module.
+Project and Multiple Site Management.
+Service Booking and Job Management.
+Product Catalogue and Supplier Comparison.
+Centralized Purchase Management.
+Local Shop Purchase Bill Photo Upload.
+Accounts Bill Verification.
+GST Invoice and Estimate Generation.
+Customer Payment Management.
+Supplier Payment Management.
+Employee Reimbursement Management.
+Complaint Management.
+WhatsApp, SMS and Push Notification Integration.
+Business Reports and Export System.
+Backend REST APIs.
+Centralized MongoDB Database.
+Deployment and Basic User Training.
+
+PROJECT NAME: Service Management, Project Operations, Procurement & Accounts Management System
+DOCUMENT TYPE: Complete Software Requirement Specification (SRS)
+DOCUMENT STATUS: Final Updated Functional Requirements – Subject to Client Confirmation
+PRIMARY OBJECTIVE: To provide one integrated digital platform for managing customers, builders, projects, service operations, field employees, purchasing, billing and accounts.
+

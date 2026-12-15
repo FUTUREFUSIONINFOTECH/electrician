@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-sans: 'DM Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    --brand-primary: #1D4ED8;
+    --brand-primary-hover: #1E40AF;
+    --brand-soft: #EFF6FF;
+    --brand-soft-border: #BFDBFE;
+    --brand-accent: #D97706;
+    --brand-dark: #0F172A;
+    --brand-dark-2: #1E3A8A;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #f8fafc;
+    color: #0f172a;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+.bg-brand {
+  background-color: var(--brand-primary);
+}
+.bg-brand:hover {
+  background-color: var(--brand-primary-hover);
+}
+.text-brand {
+  color: var(--brand-primary);
+}
+.border-brand {
+  border-color: var(--brand-primary);
+}
+.bg-brand-soft {
+  background-color: var(--brand-soft);
+}
+.border-brand-soft {
+  border-color: var(--brand-soft-border);
+}
+.text-brand-accent {
+  color: var(--brand-accent);
+}
+.bg-brand-gradient {
+  background: linear-gradient(135deg, var(--brand-dark) 0%, var(--brand-dark-2) 60%, var(--brand-primary) 100%);
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  body.has-bill-modal > #root {
+    display: none !important;
+  }
+  .invoice-print-root {
+    position: static !important;
+    inset: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+  .invoice-print-card {
+    max-width: 100% !important;
+    width: 100% !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+  }
+}

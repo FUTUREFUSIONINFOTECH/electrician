@@ -1,0 +1,6 @@
+{
+  "name": "Kaveri MEP & Service Suite",
+  "description": "Integrated Service Management, Project Operations, Procurement & Accounts Management System for Electrical, Lift, Inverter & Plumbing operations across Tamil Nadu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
