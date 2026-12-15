@@ -14,18 +14,22 @@ import {
 } from 'lucide-react';
 import { useSystem } from '../../context/SystemContext';
 import { formatINR, StatusText } from '../shared/StatusText';
-import { WebRole } from '../../types/system';
+import { WebModuleId, WebRole } from '../../types/system';
 
 interface DashboardOverviewProps {
   webRole: WebRole;
+  allowedModules?: WebModuleId[];
   onNavigateTab: (tab: string) => void;
 }
 
 export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   webRole,
+  allowedModules,
   onNavigateTab,
 }) => {
   const { state, setPlatformView } = useSystem();
+  const canAccess = (mod: WebModuleId) =>
+    webRole === 'super_admin' || !allowedModules || allowedModules.includes(mod);
 
   const totalRevenue = state.invoices.reduce((sum, i) => sum + i.totalAmount, 0);
   const totalCollected = state.invoices.reduce((sum, i) => sum + i.amountReceived, 0);
@@ -57,7 +61,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             value: String(pendingPRs),
             sub: 'From field sites & jobs',
             icon: ShoppingCart,
-            actionTab: 'procurement',
+            actionTab: 'procurement_requests',
           },
           {
             label: 'Awaiting Price Comparison',
@@ -66,21 +70,21 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             ),
             sub: '3-supplier quote matrix ready',
             icon: ClipboardCheck,
-            actionTab: 'procurement',
+            actionTab: 'procurement_requests',
           },
           {
             label: 'Ordered / In Transit',
             value: String(state.productRequests.filter((p) => p.status === 'Ordered').length),
             sub: 'Pending site delivery',
             icon: Wrench,
-            actionTab: 'procurement',
+            actionTab: 'procurement_pos',
           },
           {
             label: 'Verified Catalogue SKUs',
             value: String(state.products.length),
             sub: `${state.suppliers.filter((s) => s.approved).length} approved suppliers`,
             icon: Building2,
-            actionTab: 'procurement',
+            actionTab: 'procurement_catalogue',
           },
         ]
       : webRole === 'accounts'
@@ -102,7 +106,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             {
               label: 'Local Shop Bills Pending',
               value: String(pendingLocalBills),
-              sub: 'Uploaded from Field App',
+              sub: 'Uploaded from Field / Purchase App',
               icon: Receipt,
               actionTab: 'accounts',
             },
@@ -114,38 +118,69 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               actionTab: 'accounts',
             },
           ]
-        : [
-            {
-              label: 'Active Service Jobs',
-              value: String(
-                state.bookings.filter((b) => b.status !== 'Closed').length
-              ),
-              sub: `${unassignedJobs} unassigned · ${state.employees.length} technicians`,
-              icon: Wrench,
-              actionTab: 'enquiries_bookings',
-            },
-            {
-              label: 'Builders & Projects',
-              value: `${state.projects.length} / ${state.projects.reduce((s, p) => s + p.sites.length, 0)} Sites`,
-              sub: `${state.customers.length} total customer accounts`,
-              icon: Building2,
-              actionTab: 'customers_builders',
-            },
-            {
-              label: 'Collections & Receivables',
-              value: formatINR(totalCollected),
-              sub: `${formatINR(totalOutstanding)} pending balance`,
-              icon: IndianRupee,
-              actionTab: 'accounts',
-            },
-            {
-              label: 'Procurement & Local Bills',
-              value: `${pendingPRs} POs · ${pendingLocalBills} Local`,
-              sub: `${openComplaints} open customer complaints`,
-              icon: ShoppingCart,
-              actionTab: pendingLocalBills > 0 ? 'accounts' : 'procurement',
-            },
-          ];
+        : webRole === 'admin'
+          ? [
+              {
+                label: 'Active Service Jobs',
+                value: String(state.bookings.filter((b) => b.status !== 'Closed').length),
+                sub: `${unassignedJobs} unassigned · ${state.employees.length} technicians`,
+                icon: Wrench,
+                actionTab: 'enquiries_bookings',
+              },
+              {
+                label: 'Builders & Projects',
+                value: `${state.projects.length} / ${state.projects.reduce((s, p) => s + p.sites.length, 0)} Sites`,
+                sub: `${state.customers.length} total customer accounts`,
+                icon: Building2,
+                actionTab: 'customers_builders',
+              },
+              {
+                label: 'Material Approvals',
+                value: String(pendingAdminMaterialReqs),
+                sub: 'Awaiting Admin gate review',
+                icon: ShieldCheck,
+                actionTab: 'admin_control',
+              },
+              {
+                label: 'Open Complaints',
+                value: String(openComplaints),
+                sub: `${state.enquiries.length} active enquiries`,
+                icon: ClipboardCheck,
+                actionTab: 'admin_control',
+              },
+            ]
+          : [
+              {
+                label: 'Active Service Jobs',
+                value: String(
+                  state.bookings.filter((b) => b.status !== 'Closed').length
+                ),
+                sub: `${unassignedJobs} unassigned · ${state.employees.length} technicians`,
+                icon: Wrench,
+                actionTab: 'enquiries_bookings',
+              },
+              {
+                label: 'Builders & Projects',
+                value: `${state.projects.length} / ${state.projects.reduce((s, p) => s + p.sites.length, 0)} Sites`,
+                sub: `${state.customers.length} total customer accounts`,
+                icon: Building2,
+                actionTab: 'customers_builders',
+              },
+              {
+                label: 'Collections & Receivables',
+                value: formatINR(totalCollected),
+                sub: `${formatINR(totalOutstanding)} pending balance`,
+                icon: IndianRupee,
+                actionTab: 'accounts',
+              },
+              {
+                label: 'Procurement & Local Bills',
+                value: `${pendingPRs} POs · ${pendingLocalBills} Local`,
+                sub: `${openComplaints} open customer complaints`,
+                icon: ShoppingCart,
+                actionTab: pendingLocalBills > 0 ? 'accounts' : 'procurement_requests',
+              },
+            ];
 
   return (
     <div className="space-y-6">
@@ -183,67 +218,73 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         })}
       </div>
 
-      {/* Department Responsibility Quick Launch */}
+      {/* Department Responsibility Quick Launch (Only Authorized Modules Shown) */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-        <button
-          type="button"
-          onClick={() => onNavigateTab('admin_control')}
-          className="text-left bg-white border border-slate-200 rounded-xl p-4 hover:border-brand transition-colors"
-        >
-          <div className="flex items-center justify-between">
-            <span className="font-semibold text-slate-900 flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-brand" />
-              Admin Department
-            </span>
-            <span className="font-mono font-semibold text-amber-700">
-              {pendingAdminMaterialReqs} Req · {unassignedJobs} Jobs
-            </span>
-          </div>
-          <p className="text-slate-500 mt-1.5 leading-relaxed">
-            Enquiries to bookings, technician logins, builder site progress, material approvals &
-            division pricing.
-          </p>
-        </button>
+        {canAccess('admin_control') && (
+          <button
+            type="button"
+            onClick={() => onNavigateTab('admin_control')}
+            className="text-left bg-white border border-slate-200 rounded-xl p-4 hover:border-brand transition-colors"
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-semibold text-slate-900 flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-brand" />
+                Admin Department
+              </span>
+              <span className="font-mono font-semibold text-amber-700">
+                {pendingAdminMaterialReqs} Req · {unassignedJobs} Jobs
+              </span>
+            </div>
+            <p className="text-slate-500 mt-1.5 leading-relaxed">
+              Enquiries to bookings, technician logins, builder site progress, material approvals &
+              division pricing.
+            </p>
+          </button>
+        )}
 
-        <button
-          type="button"
-          onClick={() => onNavigateTab('procurement')}
-          className="text-left bg-white border border-slate-200 rounded-xl p-4 hover:border-brand transition-colors"
-        >
-          <div className="flex items-center justify-between">
-            <span className="font-semibold text-slate-900 flex items-center gap-1.5">
-              <ShoppingCart className="w-4 h-4 text-brand" />
-              Purchase Department
-            </span>
-            <span className="font-mono font-semibold text-brand">
-              {state.products.length} SKUs · {state.purchaseOrders.length} POs
-            </span>
-          </div>
-          <p className="text-slate-500 mt-1.5 leading-relaxed">
-            Dispatch RFQs to approved suppliers, compare 3 vendor quotes, print POs & confirm GRN
-            stock receipt.
-          </p>
-        </button>
+        {canAccess('procurement_requests') && (
+          <button
+            type="button"
+            onClick={() => onNavigateTab('procurement_requests')}
+            className="text-left bg-white border border-slate-200 rounded-xl p-4 hover:border-brand transition-colors"
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-semibold text-slate-900 flex items-center gap-1.5">
+                <ShoppingCart className="w-4 h-4 text-brand" />
+                Purchase Department
+              </span>
+              <span className="font-mono font-semibold text-brand">
+                {state.products.length} SKUs · {state.purchaseOrders.length} POs
+              </span>
+            </div>
+            <p className="text-slate-500 mt-1.5 leading-relaxed">
+              Dispatch RFQs to approved suppliers, compare 3 vendor quotes, print POs & confirm GRN
+              stock receipt.
+            </p>
+          </button>
+        )}
 
-        <button
-          type="button"
-          onClick={() => onNavigateTab('accounts')}
-          className="text-left bg-white border border-slate-200 rounded-xl p-4 hover:border-brand transition-colors"
-        >
-          <div className="flex items-center justify-between">
-            <span className="font-semibold text-slate-900 flex items-center gap-1.5">
-              <IndianRupee className="w-4 h-4 text-brand" />
-              Accounts Department
-            </span>
-            <span className="font-mono font-semibold text-emerald-700">
-              {pendingLocalBills} Local · {openSupplierPayables} PO Bills
-            </span>
-          </div>
-          <p className="text-slate-500 mt-1.5 leading-relaxed">
-            GST invoices, PO vendor payables, local shop bill verification, staff reimbursements &
-            GST filing ledger.
-          </p>
-        </button>
+        {canAccess('accounts') && (
+          <button
+            type="button"
+            onClick={() => onNavigateTab('accounts')}
+            className="text-left bg-white border border-slate-200 rounded-xl p-4 hover:border-brand transition-colors"
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-semibold text-slate-900 flex items-center gap-1.5">
+                <IndianRupee className="w-4 h-4 text-brand" />
+                Accounts Department
+              </span>
+              <span className="font-mono font-semibold text-emerald-700">
+                {pendingLocalBills} Local · {openSupplierPayables} PO Bills
+              </span>
+            </div>
+            <p className="text-slate-500 mt-1.5 leading-relaxed">
+              GST invoices, PO vendor payables, local shop bill verification, staff reimbursements &
+              GST filing ledger.
+            </p>
+          </button>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

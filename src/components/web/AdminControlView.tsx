@@ -216,7 +216,7 @@ export const AdminControlView: React.FC<AdminControlViewProps> = ({ onNavigateTa
           </div>
           <button
             type="button"
-            onClick={() => onNavigateTab('procurement')}
+            onClick={() => onNavigateTab('procurement_requests')}
             className="text-xs font-medium text-brand hover:underline whitespace-nowrap"
           >
             Open Purchase Department

@@ -5,9 +5,13 @@ import path from 'path';
 import { defineConfig } from 'vite';
 
 export default defineConfig(() => {
+  const repoName = process.env.GITHUB_REPOSITORY?.split('/')[1] || 'electrician';
+  const basePath =
+    process.env.VITE_BASE_PATH ||
+    (process.env.GITHUB_ACTIONS === 'true' ? `/${repoName}/` : '/');
+
   return {
-    // GitHub Pages repository path
-    base: '/electrician/',
+    base: basePath,
 
     plugins: [
       react(),
@@ -44,6 +48,9 @@ export default defineConfig(() => {
     },
 
     server: {
+      host: '0.0.0.0',
+      port: 3000,
+      allowedHosts: true as const,
       hmr: process.env.DISABLE_HMR !== 'true',
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },

@@ -26,9 +26,16 @@ import {
   Supplier,
   SupplierQuote,
   SystemState,
+  WebDepartmentUser,
+  WebModuleId,
   WebRole,
+  WebSession,
 } from '../types/system';
-import { DEMO_IMAGES, INITIAL_SYSTEM_STATE } from '../data/seedData';
+import {
+  DEFAULT_DEPARTMENT_MODULES,
+  DEMO_IMAGES,
+  INITIAL_SYSTEM_STATE,
+} from '../data/seedData';
 import { APP_THEMES, AppThemeId } from '../theme/themes';
 
 const STORAGE_KEY = 'kaveri_mep_demo_state_v3';
@@ -40,6 +47,29 @@ interface SystemContextValue {
   setPlatformView: (view: PlatformView) => void;
   webRole: WebRole;
   setWebRole: (role: WebRole) => void;
+  webSession: WebSession | null;
+  registerSuperAdmin: (input: {
+    name: string;
+    email: string;
+    phone: string;
+    password: string;
+    companyName?: string;
+  }) => { ok: boolean; error?: string };
+  loginWebUser: (identifier: string, password: string) => { ok: boolean; error?: string };
+  logoutWebUser: () => void;
+  createWebDepartmentUser: (input: {
+    name: string;
+    email: string;
+    phone: string;
+    username: string;
+    password: string;
+    role: Exclude<WebRole, 'super_admin'>;
+    allowedModules?: WebModuleId[];
+  }) => { ok: boolean; error?: string };
+  updateWebDepartmentUser: (id: string, updates: Partial<WebDepartmentUser>) => void;
+  loggedInPurchaseUserId: string | null;
+  loginPurchaseOfficer: (identifier: string, password: string) => { ok: boolean; error?: string };
+  logoutPurchaseOfficer: () => void;
   activeEmployeeId: string;
   setActiveEmployeeId: (id: string) => void;
   loggedInEmployeeId: string | null;
@@ -242,21 +272,63 @@ export const SystemProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         const seedProdImgs = new Map(
           INITIAL_SYSTEM_STATE.products.map((p) => [p.id, p.imageUrl])
         );
+        const seedProjectImgs = new Map(
+          INITIAL_SYSTEM_STATE.projects.map((p) => [p.id, p.photoUrl])
+        );
+        const seedSiteImgs = new Map(
+          INITIAL_SYSTEM_STATE.projects.flatMap((p) =>
+            p.sites.map((s) => [s.id, s.photoUrl] as const)
+          )
+        );
+        const seedWorkPhotoUrls = new Map(
+          INITIAL_SYSTEM_STATE.bookings.flatMap((b) =>
+            b.workPhotos.map((wp) => [wp.id, wp.url] as const)
+          )
+        );
+        const seedLocalBillImgs = new Map(
+          INITIAL_SYSTEM_STATE.localPurchases.map((l) => [l.id, l.billPhotoUrl])
+        );
+        const keepOrSeed = (current: string | undefined, seedVal: string | undefined) =>
+          current && current.startsWith('data:') ? current : seedVal || current;
+
         return {
           ...parsed,
+          superAdmin: parsed.superAdmin ?? INITIAL_SYSTEM_STATE.superAdmin,
+          webUsers:
+            parsed.webUsers && parsed.webUsers.length > 0
+              ? parsed.webUsers
+              : INITIAL_SYSTEM_STATE.webUsers,
           products: (parsed.products || []).map((p) => ({
             ...p,
-            imageUrl:
-              p.imageUrl && p.imageUrl.startsWith('data:')
-                ? p.imageUrl
-                : seedProdImgs.get(p.id) || p.imageUrl,
+            imageUrl: keepOrSeed(p.imageUrl, seedProdImgs.get(p.id)),
           })),
           productRequests: (parsed.productRequests || []).map((r) => ({
             ...r,
-            productImageUrl:
-              r.productImageUrl && r.productImageUrl.startsWith('data:')
-                ? r.productImageUrl
-                : (r.productId && seedProdImgs.get(r.productId)) || r.productImageUrl,
+            productImageUrl: keepOrSeed(
+              r.productImageUrl,
+              r.productId ? seedProdImgs.get(r.productId) : undefined
+            ),
+          })),
+          projects: (parsed.projects || []).map((prj) => ({
+            ...prj,
+            photoUrl: keepOrSeed(prj.photoUrl, seedProjectImgs.get(prj.id)),
+            sites: (prj.sites || []).map((site) => ({
+              ...site,
+              photoUrl: keepOrSeed(site.photoUrl, seedSiteImgs.get(site.id)),
+            })),
+          })),
+          bookings: (parsed.bookings || []).map((b) => ({
+            ...b,
+            workPhotos: (b.workPhotos || []).map((wp) => ({
+              ...wp,
+              url: keepOrSeed(wp.url, seedWorkPhotoUrls.get(wp.id)) || wp.url,
+            })),
+          })),
+          localPurchases: (parsed.localPurchases || []).map((lp) => ({
+            ...lp,
+            billPhotoUrl:
+              keepOrSeed(lp.billPhotoUrl, seedLocalBillImgs.get(lp.id)) ||
+              DEMO_IMAGES.localBill,
           })),
         };
       }
@@ -268,6 +340,8 @@ export const SystemProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const [platformView, setPlatformView] = useState<PlatformView>('web_admin');
   const [webRole, setWebRole] = useState<WebRole>('super_admin');
+  const [webSession, setWebSession] = useState<WebSession | null>(null);
+  const [loggedInPurchaseUserId, setLoggedInPurchaseUserId] = useState<string | null>(null);
   const [activeEmployeeId, setActiveEmployeeId] = useState<string>('EMP-101');
   const [loggedInEmployeeId, setLoggedInEmployeeId] = useState<string | null>(null);
   const [activeCustomerId, setActiveCustomerId] = useState<string>('CUST-001');
@@ -326,9 +400,195 @@ export const SystemProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const resetDemoData = () => {
     localStorage.removeItem(STORAGE_KEY);
     setState(INITIAL_SYSTEM_STATE);
+    setWebSession(null);
+    setLoggedInPurchaseUserId(null);
     setLoggedInEmployeeId(null);
     setLoggedInCustomerId(null);
     showToast('Demo environment reset to initial sample records.');
+  };
+
+  const registerSuperAdmin: SystemContextValue['registerSuperAdmin'] = (input) => {
+    const cleanName = input.name.trim();
+    const cleanEmail = input.email.trim().toLowerCase();
+    const cleanPhone = input.phone.trim();
+    if (!cleanName || !cleanEmail || !cleanPhone || !input.password.trim()) {
+      return { ok: false, error: 'Please complete Name, Email ID, Phone Number, and Password.' };
+    }
+    const profile = {
+      id: 'SA-001',
+      name: cleanName,
+      email: cleanEmail,
+      phone: cleanPhone,
+      password: input.password,
+      companyName: input.companyName?.trim() || 'Kaveri MEP & Engineering Services Pvt. Ltd.',
+      registeredAt: new Date().toISOString().slice(0, 10),
+    };
+    setState((prev) => ({
+      ...prev,
+      superAdmin: profile,
+      notifications: pushNotification(prev, {
+        channel: 'Accounts Alert',
+        recipient: cleanName,
+        title: 'Super Admin Registered',
+        message: `${cleanName} (${cleanEmail}) registered as Super Admin & Owner.`,
+        module: 'Access Control',
+      }),
+    }));
+    setWebRole('super_admin');
+    setWebSession({
+      type: 'super_admin',
+      id: profile.id,
+      name: profile.name,
+      email: profile.email,
+      phone: profile.phone,
+    });
+    showToast(`Super Admin registered & signed in as ${cleanName}.`);
+    return { ok: true };
+  };
+
+  const loginWebUser: SystemContextValue['loginWebUser'] = (identifier, password) => {
+    const idClean = identifier.trim().toLowerCase();
+    const sa = state.superAdmin;
+    if (
+      sa &&
+      (sa.email.toLowerCase() === idClean ||
+        sa.phone.replace(/\D/g, '') === idClean.replace(/\D/g, '')) &&
+      sa.password === password
+    ) {
+      setWebRole('super_admin');
+      setWebSession({
+        type: 'super_admin',
+        id: sa.id,
+        name: sa.name,
+        email: sa.email,
+        phone: sa.phone,
+      });
+      showToast(`Signed in as Super Admin (${sa.name}).`);
+      return { ok: true };
+    }
+
+    const staff = state.webUsers.find(
+      (u) =>
+        (u.username.toLowerCase() === idClean || u.email.toLowerCase() === idClean) &&
+        u.password === password
+    );
+    if (!staff) {
+      return {
+        ok: false,
+        error: 'Invalid credentials. Department users must use Super Admin-issued username & password.',
+      };
+    }
+    if (!staff.active) {
+      return {
+        ok: false,
+        error: 'This department account has been suspended by Super Admin.',
+      };
+    }
+
+    setWebRole(staff.role);
+    setWebSession({
+      type: 'staff',
+      userId: staff.id,
+      role: staff.role,
+      name: staff.name,
+      username: staff.username,
+      email: staff.email,
+    });
+    showToast(`Signed in as ${staff.name} (${staff.role.toUpperCase()} Dept).`);
+    return { ok: true };
+  };
+
+  const logoutWebUser = () => {
+    setWebSession(null);
+    showToast('Signed out of Office Web App.');
+  };
+
+  const createWebDepartmentUser: SystemContextValue['createWebDepartmentUser'] = (input) => {
+    const uname = input.username.trim().toLowerCase();
+    if (!input.name.trim() || !uname || !input.password.trim()) {
+      return { ok: false, error: 'Name, username, and password are required.' };
+    }
+    if (state.webUsers.some((u) => u.username.toLowerCase() === uname)) {
+      return { ok: false, error: `Username "${uname}" already exists.` };
+    }
+    const newUser: WebDepartmentUser = {
+      id: nextSeqId(`USR-${input.role.slice(0, 3).toUpperCase()}-`, state.webUsers.map((u) => u.id), 2),
+      name: input.name.trim(),
+      email: input.email.trim().toLowerCase(),
+      phone: input.phone.trim(),
+      username: uname,
+      password: input.password,
+      role: input.role,
+      allowedModules:
+        input.allowedModules && input.allowedModules.length > 0
+          ? input.allowedModules
+          : DEFAULT_DEPARTMENT_MODULES[input.role],
+      active: true,
+      createdAt: new Date().toISOString().slice(0, 10),
+      createdBy: state.superAdmin?.name || 'Super Admin',
+    };
+    setState((prev) => ({
+      ...prev,
+      webUsers: [newUser, ...prev.webUsers],
+      notifications: pushNotification(prev, {
+        channel: 'SMS',
+        recipient: `${newUser.name} (${newUser.phone || newUser.email})`,
+        title: `${input.role.toUpperCase()} Web Login Created`,
+        message: `Super Admin issued login @${newUser.username} for ${input.role.toUpperCase()} department.`,
+        module: 'Access Control',
+      }),
+    }));
+    showToast(`Created ${input.role.toUpperCase()} login "@${uname}".`);
+    return { ok: true };
+  };
+
+  const updateWebDepartmentUser: SystemContextValue['updateWebDepartmentUser'] = (id, updates) => {
+    setState((prev) => ({
+      ...prev,
+      webUsers: prev.webUsers.map((u) => (u.id === id ? { ...u, ...updates } : u)),
+    }));
+    showToast('Department access & credentials updated.');
+  };
+
+  const loginPurchaseOfficer: SystemContextValue['loginPurchaseOfficer'] = (
+    identifier,
+    password
+  ) => {
+    const idClean = identifier.trim().toLowerCase();
+    const sa = state.superAdmin;
+    if (
+      sa &&
+      (sa.email.toLowerCase() === idClean ||
+        sa.phone.replace(/\D/g, '') === idClean.replace(/\D/g, '')) &&
+      sa.password === password
+    ) {
+      setLoggedInPurchaseUserId(sa.id);
+      showToast(`Signed in to Purchase Mobile App as ${sa.name} (Super Admin).`);
+      return { ok: true };
+    }
+    const found = state.webUsers.find(
+      (u) =>
+        u.role === 'purchase' &&
+        (u.username.toLowerCase() === idClean || u.email.toLowerCase() === idClean) &&
+        u.password === password
+    );
+    if (!found) {
+      return {
+        ok: false,
+        error: 'Invalid Purchase credentials. Use username & password assigned by Super Admin.',
+      };
+    }
+    if (!found.active) {
+      return { ok: false, error: 'This Purchase account is suspended by Super Admin.' };
+    }
+    setLoggedInPurchaseUserId(found.id);
+    showToast(`Purchase Mobile App signed in as ${found.name}.`);
+    return { ok: true };
+  };
+
+  const logoutPurchaseOfficer = () => {
+    setLoggedInPurchaseUserId(null);
+    showToast('Signed out of Purchase Mobile App.');
   };
 
   const loginEmployee: SystemContextValue['loginEmployee'] = (username, password) => {
@@ -975,6 +1235,9 @@ export const SystemProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const submitProductRequest: SystemContextValue['submitProductRequest'] = (input) => {
     setState((prev) => {
       const emp = prev.employees.find((e) => e.id === input.employeeId);
+      const staffUser = prev.webUsers.find((u) => u.id === input.employeeId);
+      const saUser = prev.superAdmin?.id === input.employeeId ? prev.superAdmin : undefined;
+      const requesterName = emp?.name || staffUser?.name || saUser?.name || input.employeeId;
       const job = prev.bookings.find((b) => b.id === input.serviceJobId);
       const prod = prev.products.find(
         (p) => p.id === input.productId || p.name === input.productName
@@ -1010,7 +1273,7 @@ export const SystemProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         productId: prod?.id || input.productId,
         productImageUrl: prod?.imageUrl,
         employeeId: input.employeeId,
-        employeeName: emp?.name || input.employeeId,
+        employeeName: requesterName,
         serviceJobId: input.serviceJobId,
         customerName: job?.customerName || 'Central Store Stock',
         projectName: job?.siteName,
@@ -1035,7 +1298,7 @@ export const SystemProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           channel: 'Push FCM',
           recipient: input.autoApprove ? 'Purchase Dept' : 'Admin & Purchase Dept',
           title: `Product Request ${id}`,
-          message: `${emp?.name || input.employeeId} requested ${input.quantity} ${input.unit} of ${input.productName}.`,
+          message: `${requesterName} requested ${input.quantity} ${input.unit} of ${input.productName}.`,
           module: 'Procurement',
         }),
       };
@@ -1294,6 +1557,9 @@ export const SystemProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     let created!: LocalPurchaseEntry;
     setState((prev) => {
       const emp = prev.employees.find((e) => e.id === input.employeeId);
+      const staffUser = prev.webUsers.find((u) => u.id === input.employeeId);
+      const saUser = prev.superAdmin?.id === input.employeeId ? prev.superAdmin : undefined;
+      const buyerName = emp?.name || staffUser?.name || saUser?.name || input.employeeId;
       const job = prev.bookings.find((b) => b.id === input.serviceJobId);
       const id = nextSeqId('LP-2026-', prev.localPurchases.map((l) => l.id));
       const duplicateWarning = Boolean(
@@ -1305,7 +1571,7 @@ export const SystemProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       created = {
         id,
         employeeId: input.employeeId,
-        employeeName: emp?.name || input.employeeId,
+        employeeName: buyerName,
         purchaseDate: new Date().toISOString().slice(0, 10),
         billPhotoUrl: input.billPhotoUrl,
         shopName: input.shopName || undefined,
@@ -1792,6 +2058,15 @@ export const SystemProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         setPlatformView,
         webRole,
         setWebRole,
+        webSession,
+        registerSuperAdmin,
+        loginWebUser,
+        logoutWebUser,
+        createWebDepartmentUser,
+        updateWebDepartmentUser,
+        loggedInPurchaseUserId,
+        loginPurchaseOfficer,
+        logoutPurchaseOfficer,
         activeEmployeeId,
         setActiveEmployeeId,
         loggedInEmployeeId,

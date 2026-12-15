@@ -18,7 +18,17 @@ import { ProductItem, ProductRequest, PurchaseOrder } from '../../types/system';
 import { ImageWithFallback } from '../shared/ImageWithFallback';
 import { formatINR, StatusText } from '../shared/StatusText';
 
-export const ProcurementView: React.FC = () => {
+export type ProcurementSubTab = 'requests' | 'pos' | 'catalogue' | 'suppliers';
+
+interface ProcurementViewProps {
+  forcedSubTab?: ProcurementSubTab;
+  hideSubTabs?: boolean;
+}
+
+export const ProcurementView: React.FC<ProcurementViewProps> = ({
+  forcedSubTab,
+  hideSubTabs = false,
+}) => {
   const {
     state,
     approveProductRequestToPurchase,
@@ -34,7 +44,11 @@ export const ProcurementView: React.FC = () => {
     toggleSupplierApproval,
   } = useSystem();
 
-  const [subTab, setSubTab] = useState<'requests' | 'pos' | 'catalogue' | 'suppliers'>('requests');
+  const [internalSubTab, setInternalSubTab] = useState<ProcurementSubTab>('requests');
+  const subTab = forcedSubTab ?? internalSubTab;
+  const setSubTab = (next: ProcurementSubTab) => {
+    setInternalSubTab(next);
+  };
   const [selectedReqId, setSelectedReqId] = useState<string>(
     state.productRequests[0]?.id || ''
   );
@@ -248,54 +262,56 @@ export const ProcurementView: React.FC = () => {
       </div>
 
       {/* Sub-Tabs */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg self-start overflow-x-auto max-w-full">
-          <button
-            type="button"
-            onClick={() => setSubTab('requests')}
-            className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-              subTab === 'requests'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Requests & RFQ Matrix ({state.productRequests.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab('pos')}
-            className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-              subTab === 'pos'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Purchase Orders ({state.purchaseOrders.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab('catalogue')}
-            className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-              subTab === 'catalogue'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Product Catalogue ({state.products.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab('suppliers')}
-            className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-              subTab === 'suppliers'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Approved Suppliers ({approvedSuppliers.length}/{state.suppliers.length})
-          </button>
+      {!hideSubTabs && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg self-start overflow-x-auto max-w-full">
+            <button
+              type="button"
+              onClick={() => setSubTab('requests')}
+              className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                subTab === 'requests'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Requests & RFQ Matrix ({state.productRequests.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab('pos')}
+              className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                subTab === 'pos'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Purchase Orders ({state.purchaseOrders.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab('catalogue')}
+              className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                subTab === 'catalogue'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Product Catalogue ({state.products.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab('suppliers')}
+              className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                subTab === 'suppliers'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Approved Suppliers ({approvedSuppliers.length}/{state.suppliers.length})
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* TAB 1: MATERIAL REQUESTS & 3-SUPPLIER RFQ MATRIX */}
       {subTab === 'requests' && (

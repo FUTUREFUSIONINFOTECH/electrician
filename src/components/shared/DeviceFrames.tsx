@@ -68,11 +68,13 @@ export const AndroidPhoneFrame: React.FC<AndroidPhoneFrameProps> = ({
 interface DesktopMonitorFrameProps {
   children: React.ReactNode;
   url?: string;
+  rightLabel?: string;
 }
 
 export const DesktopMonitorFrame: React.FC<DesktopMonitorFrameProps> = ({
   children,
   url = 'https://ops.kaverimep.in/admin',
+  rightLabel = 'Office Web Application',
 }) => {
   return (
     <div className="w-full max-w-[1440px] mx-auto px-2 sm:px-6 py-4 sm:py-6 flex flex-col items-center">
@@ -99,7 +101,7 @@ export const DesktopMonitorFrame: React.FC<DesktopMonitorFrameProps> = ({
             </div>
 
             <span className="text-[11px] text-slate-500 whitespace-nowrap">
-              Office Web Application
+              {rightLabel}
             </span>
           </div>
 

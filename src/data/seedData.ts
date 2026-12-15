@@ -1,4 +1,4 @@
-import { SystemState } from '../types/system';
+import { SystemState, WebModuleId, WebRole } from '../types/system';
 import localBillImg from '../assets/images/local_shop_bill_receipt_1797247310731.jpg';
 import electricalPanelImg from '../assets/images/work_photo_electrical_panel_1797247311711.jpg';
 import liftMachineImg from '../assets/images/work_photo_lift_machine_1797247310863.jpg';
@@ -34,7 +34,78 @@ export const DEMO_IMAGES = {
   prodSineInverter: prodSineInverterImg,
 };
 
+export const DEFAULT_DEPARTMENT_MODULES: Record<Exclude<WebRole, 'super_admin'>, WebModuleId[]> = {
+  admin: [
+    'overview',
+    'admin_control',
+    'enquiries_bookings',
+    'customers_builders',
+    'employees',
+  ],
+  purchase: [
+    'procurement_overview',
+    'procurement_requests',
+    'procurement_pos',
+    'procurement_catalogue',
+    'procurement_suppliers',
+    'procurement_local_bills',
+  ],
+  accounts: ['overview', 'accounts'],
+};
+
 export const INITIAL_SYSTEM_STATE: SystemState = {
+  superAdmin: {
+    id: 'SA-001',
+    name: 'Vikramaditya Rajagopal',
+    email: 'owner@kaverimep.in',
+    phone: '9840011000',
+    password: 'super@123',
+    companyName: 'Kaveri MEP & Engineering Services Pvt. Ltd.',
+    registeredAt: '2026-01-01',
+  },
+
+  webUsers: [
+    {
+      id: 'USR-ADM-01',
+      name: 'Priya Dharshini',
+      email: 'priya.admin@kaverimep.in',
+      phone: '9840011001',
+      username: 'admin_ops',
+      password: 'adm@101',
+      role: 'admin',
+      allowedModules: DEFAULT_DEPARTMENT_MODULES.admin,
+      active: true,
+      createdAt: '2026-01-05',
+      createdBy: 'Vikramaditya Rajagopal',
+    },
+    {
+      id: 'USR-PUR-01',
+      name: 'Senthil Nathan',
+      email: 'senthil.purchase@kaverimep.in',
+      phone: '9840011002',
+      username: 'purchase_mgr',
+      password: 'pur@101',
+      role: 'purchase',
+      allowedModules: DEFAULT_DEPARTMENT_MODULES.purchase,
+      active: true,
+      createdAt: '2026-01-05',
+      createdBy: 'Vikramaditya Rajagopal',
+    },
+    {
+      id: 'USR-ACC-01',
+      name: 'Lakshmi Narayanan',
+      email: 'lakshmi.accounts@kaverimep.in',
+      phone: '9840011003',
+      username: 'accounts_mgr',
+      password: 'acc@101',
+      role: 'accounts',
+      allowedModules: DEFAULT_DEPARTMENT_MODULES.accounts,
+      active: true,
+      createdAt: '2026-01-05',
+      createdBy: 'Vikramaditya Rajagopal',
+    },
+  ],
+
   branches: [
     {
       id: 'BR-CHN',

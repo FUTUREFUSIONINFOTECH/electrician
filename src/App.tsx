@@ -1,8 +1,16 @@
 import React, { useState } from 'react';
-import { Maximize2, Monitor, Palette, Smartphone, UserCheck } from 'lucide-react';
+import {
+  Maximize2,
+  Monitor,
+  Package,
+  Palette,
+  Smartphone,
+  UserCheck,
+} from 'lucide-react';
 import { SystemProvider, useSystem } from './context/SystemContext';
 import { CustomerMobileApp } from './components/mobile/CustomerMobileApp';
 import { FieldEmployeeApp } from './components/mobile/FieldEmployeeApp';
+import { PurchaseMobileApp } from './components/mobile/PurchaseMobileApp';
 import { DesktopMonitorFrame } from './components/shared/DeviceFrames';
 import { WebAdminShell } from './components/web/WebAdminShell';
 import { APP_THEMES } from './theme/themes';
@@ -10,13 +18,14 @@ import { APP_THEMES } from './theme/themes';
 const AppWorkspace: React.FC = () => {
   const { platformView, setPlatformView, appTheme, setAppTheme, toastMessage } = useSystem();
   const [monitorFrameMode, setMonitorFrameMode] = useState(true);
+  const isWebView = platformView === 'web_admin';
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-200/60">
       {/* Compact Global Platform Switcher Bar */}
       <div className="no-print lg:sticky lg:top-0 z-50 bg-slate-900 text-white border-b border-slate-800 px-4 sm:px-6 h-12 flex items-center justify-between gap-4">
         <span className="text-sm font-bold tracking-tight whitespace-nowrap shrink-0">
-          Kaveri MEP Operations Demo
+          Kaveri MEP Suite
         </span>
 
         <div className="flex items-center gap-1 p-1 bg-slate-800 rounded-lg overflow-x-auto">
@@ -30,7 +39,19 @@ const AppWorkspace: React.FC = () => {
             }`}
           >
             <Monitor className="w-3.5 h-3.5" />
-            <span>Office Web Admin</span>
+            <span>Office Web App</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setPlatformView('purchase_mobile')}
+            className={`px-3 py-1 text-xs font-medium rounded-md transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+              platformView === 'purchase_mobile'
+                ? 'bg-white text-slate-900'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            <Package className="w-3.5 h-3.5" />
+            <span>Purchase Mobile App</span>
           </button>
           <button
             type="button"
@@ -54,7 +75,7 @@ const AppWorkspace: React.FC = () => {
             }`}
           >
             <UserCheck className="w-3.5 h-3.5" />
-            <span>Customer Mobile App</span>
+            <span>Customer Web & App</span>
           </button>
         </div>
 
@@ -85,7 +106,7 @@ const AppWorkspace: React.FC = () => {
             </span>
           </div>
 
-          {platformView === 'web_admin' && (
+          {isWebView && (
             <button
               type="button"
               onClick={() => setMonitorFrameMode((v) => !v)}
@@ -102,12 +123,13 @@ const AppWorkspace: React.FC = () => {
       <div className="flex-1">
         {platformView === 'web_admin' &&
           (monitorFrameMode ? (
-            <DesktopMonitorFrame url="https://ops.kaverimep.in/admin">
+            <DesktopMonitorFrame url="https://ops.kaverimep.in">
               <WebAdminShell embeddedInMonitor />
             </DesktopMonitorFrame>
           ) : (
             <WebAdminShell />
           ))}
+        {platformView === 'purchase_mobile' && <PurchaseMobileApp />}
         {platformView === 'employee_app' && <FieldEmployeeApp />}
         {platformView === 'customer_app' && <CustomerMobileApp />}
       </div>

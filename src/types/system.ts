@@ -1,6 +1,66 @@
-export type PlatformView = 'web_admin' | 'employee_app' | 'customer_app';
+export type PlatformView =
+  | 'web_admin'
+  | 'purchase_mobile'
+  | 'employee_app'
+  | 'customer_app';
 
 export type WebRole = 'super_admin' | 'admin' | 'purchase' | 'accounts';
+
+export type WebModuleId =
+  | 'overview'
+  | 'access_control'
+  | 'admin_control'
+  | 'enquiries_bookings'
+  | 'customers_builders'
+  | 'employees'
+  | 'procurement_overview'
+  | 'procurement_requests'
+  | 'procurement_pos'
+  | 'procurement_catalogue'
+  | 'procurement_suppliers'
+  | 'procurement_local_bills'
+  | 'accounts';
+
+export interface SuperAdminProfile {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  password: string;
+  companyName: string;
+  registeredAt: string;
+}
+
+export interface WebDepartmentUser {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  username: string;
+  password: string;
+  role: Exclude<WebRole, 'super_admin'>;
+  allowedModules: WebModuleId[];
+  active: boolean;
+  createdAt: string;
+  createdBy: string;
+}
+
+export type WebSession =
+  | {
+      type: 'super_admin';
+      id: string;
+      name: string;
+      email: string;
+      phone: string;
+    }
+  | {
+      type: 'staff';
+      userId: string;
+      role: Exclude<WebRole, 'super_admin'>;
+      name: string;
+      username: string;
+      email: string;
+    };
 
 export type ServiceCategoryName = 'Electrical' | 'Lift' | 'Inverter' | 'Plumbing';
 
@@ -466,6 +526,8 @@ export interface NotificationLog {
 }
 
 export interface SystemState {
+  superAdmin?: SuperAdminProfile;
+  webUsers: WebDepartmentUser[];
   branches: Branch[];
   employees: Employee[];
   customers: Customer[];
