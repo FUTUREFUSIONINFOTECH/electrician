@@ -128,8 +128,14 @@ export const CustomerMobileApp: React.FC = () => {
   const [compRelatedJobId, setCompRelatedJobId] = useState('');
   const [compPhotos, setCompPhotos] = useState<string[]>([]);
 
-  const [newAddressText, setNewAddressText] = useState('');
   const [showAddAddress, setShowAddAddress] = useState(false);
+  const [addrLabel, setAddrLabel] = useState<'Home' | 'Office' | 'Project Site' | 'Other'>('Home');
+  const [addrDoorFlat, setAddrDoorFlat] = useState('');
+  const [addrStreetArea, setAddrStreetArea] = useState('');
+  const [addrLandmark, setAddrLandmark] = useState('');
+  const [addrCity, setAddrCity] = useState('Chennai');
+  const [addrState, setAddrState] = useState('Tamil Nadu');
+  const [addrPincode, setAddrPincode] = useState('');
 
   const [previewInvoice, setPreviewInvoice] = useState<GstInvoice | null>(null);
   const [previewEstimate, setPreviewEstimate] = useState<QuotationEstimate | null>(null);
@@ -350,6 +356,188 @@ export const CustomerMobileApp: React.FC = () => {
     setCompDesc('');
     setCompPhotos([]);
     setComplaintSheetOpen(false);
+  };
+
+  const resetAndToggleAddAddress = () => {
+    setShowAddAddress((prev) => {
+      const next = !prev;
+      if (next) {
+        setAddrLabel(isBuilder ? 'Project Site' : 'Home');
+        setAddrDoorFlat('');
+        setAddrStreetArea('');
+        setAddrLandmark('');
+        setAddrCity(customer?.city || 'Chennai');
+        setAddrState('Tamil Nadu');
+        setAddrPincode('');
+      }
+      return next;
+    });
+  };
+
+  const handleSaveStructuredAddress = (e: React.FormEvent, customerId: string) => {
+    e.preventDefault();
+    if (!addrDoorFlat.trim() || !addrStreetArea.trim() || !addrCity.trim()) return;
+    const parts = [addrDoorFlat.trim(), addrStreetArea.trim()];
+    if (addrLandmark.trim()) parts.push(addrLandmark.trim());
+    const cityState = addrState.trim() ? `${addrCity.trim()}, ${addrState.trim()}` : addrCity.trim();
+    const cityPin = addrPincode.trim() ? `${cityState} - ${addrPincode.trim()}` : cityState;
+    parts.push(cityPin);
+    const formatted = `[${addrLabel}] ${parts.join(', ')}`;
+    addCustomerAddress(customerId, formatted);
+    setShowAddAddress(false);
+  };
+
+  const renderAddAddressForm = (customerId: string, compact?: boolean) => (
+    <form
+      onSubmit={(e) => handleSaveStructuredAddress(e, customerId)}
+      className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-3 text-xs"
+    >
+      <div>
+        <span className="block text-[11px] font-semibold text-slate-700 mb-1.5">
+          Address Type
+        </span>
+        <div className="grid grid-cols-4 gap-1.5">
+          {(['Home', 'Office', 'Project Site', 'Other'] as const).map((lbl) => (
+            <button
+              key={lbl}
+              type="button"
+              onClick={() => setAddrLabel(lbl)}
+              className={`py-1.5 px-2 rounded-lg border text-[11px] font-semibold transition-colors ${
+                addrLabel === lbl
+                  ? 'bg-brand text-white border-brand'
+                  : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+              }`}
+            >
+              {lbl}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <label className="block text-[11px] font-medium text-slate-600 mb-1">
+          Door / Flat / Plot No. & Building Name *
+        </label>
+        <input
+          required
+          value={addrDoorFlat}
+          onChange={(e) => setAddrDoorFlat(e.target.value)}
+          placeholder="e.g. No. 14, Sai Krupa Apartments"
+          className="w-full min-h-[38px] px-3 py-1.5 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600"
+        />
+      </div>
+
+      <div>
+        <label className="block text-[11px] font-medium text-slate-600 mb-1">
+          Street, Road & Area / Locality *
+        </label>
+        <input
+          required
+          value={addrStreetArea}
+          onChange={(e) => setAddrStreetArea(e.target.value)}
+          placeholder="e.g. Warren Road, Mylapore"
+          className="w-full min-h-[38px] px-3 py-1.5 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600"
+        />
+      </div>
+
+      <div>
+        <label className="block text-[11px] font-medium text-slate-600 mb-1">
+          Landmark (Optional)
+        </label>
+        <input
+          value={addrLandmark}
+          onChange={(e) => setAddrLandmark(e.target.value)}
+          placeholder="e.g. Near Luz Corner / Metro Station"
+          className="w-full min-h-[38px] px-3 py-1.5 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600"
+        />
+      </div>
+
+      <div className={`grid gap-2 ${compact ? 'grid-cols-2' : 'grid-cols-3'}`}>
+        <div>
+          <label className="block text-[11px] font-medium text-slate-600 mb-1">City *</label>
+          <select
+            value={addrCity}
+            onChange={(e) => setAddrCity(e.target.value)}
+            className="w-full min-h-[38px] px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600"
+          >
+            <option value="Chennai">Chennai</option>
+            <option value="Coimbatore">Coimbatore</option>
+            <option value="Madurai">Madurai</option>
+            <option value="Tiruchirappalli">Tiruchirappalli</option>
+            <option value="Salem">Salem</option>
+            <option value="Erode">Erode</option>
+          </select>
+        </div>
+        <div>
+          <label className="block text-[11px] font-medium text-slate-600 mb-1">State *</label>
+          <input
+            required
+            value={addrState}
+            onChange={(e) => setAddrState(e.target.value)}
+            placeholder="Tamil Nadu"
+            className="w-full min-h-[38px] px-3 py-1.5 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600"
+          />
+        </div>
+        <div className={compact ? 'col-span-2' : ''}>
+          <label className="block text-[11px] font-medium text-slate-600 mb-1">PIN Code *</label>
+          <input
+            required
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]{6}"
+            maxLength={6}
+            value={addrPincode}
+            onChange={(e) => setAddrPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+            placeholder="600004"
+            className="w-full min-h-[38px] px-3 py-1.5 bg-white border border-slate-200 rounded-lg font-mono focus:outline-none focus:border-blue-600"
+          />
+        </div>
+      </div>
+
+      <div className="flex items-center justify-end gap-2 pt-1">
+        <button
+          type="button"
+          onClick={() => setShowAddAddress(false)}
+          className="px-3 py-2 text-slate-600 hover:text-slate-900 font-medium"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          className="px-4 py-2 bg-brand text-white rounded-lg font-semibold"
+        >
+          Save Address
+        </button>
+      </div>
+    </form>
+  );
+
+  const renderSavedAddressItem = (rawAddr: string, idx: number) => {
+    const tagMatch = rawAddr.match(/^\[(Home|Office|Project Site|Other)\]\s*(.+)$/);
+    const tag = tagMatch ? tagMatch[1] : null;
+    const body = tagMatch ? tagMatch[2] : rawAddr;
+    const segments = body.split(',').map((s) => s.trim()).filter(Boolean);
+    const primaryLine = segments.length > 2 ? segments.slice(0, 2).join(', ') : body;
+    const secondaryLine = segments.length > 2 ? segments.slice(2).join(', ') : '';
+
+    return (
+      <div key={idx} className="py-2.5 flex items-start gap-2.5">
+        <MapPin className="w-4 h-4 text-brand shrink-0 mt-0.5" />
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <div className="flex items-center gap-2 flex-wrap">
+            {tag && (
+              <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 text-[10px] font-semibold">
+                {tag}
+              </span>
+            )}
+            <p className="font-medium text-slate-900 leading-snug">{primaryLine}</p>
+          </div>
+          {secondaryLine && (
+            <p className="text-[11px] text-slate-500 leading-snug">{secondaryLine}</p>
+          )}
+        </div>
+      </div>
+    );
   };
 
   const jobStageStep = (status: string): number => {
@@ -1014,44 +1202,19 @@ export const CustomerMobileApp: React.FC = () => {
                         </h3>
                         <button
                           type="button"
-                          onClick={() => setShowAddAddress((v) => !v)}
+                          onClick={resetAndToggleAddAddress}
                           className="text-brand font-semibold"
                         >
-                          + Add Address
+                          {showAddAddress ? 'Close' : '+ Add Address'}
                         </button>
                       </div>
-                      {showAddAddress && (
-                        <div className="flex gap-2">
-                          <input
-                            value={newAddressText}
-                            onChange={(e) => setNewAddressText(e.target.value)}
-                            placeholder="Enter new site / home address"
-                            className="flex-1 px-3 py-2 border border-slate-200 rounded-lg"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (!newAddressText.trim()) return;
-                              addCustomerAddress(customer.id, newAddressText.trim());
-                              setNewAddressText('');
-                              setShowAddAddress(false);
-                            }}
-                            className="px-3 py-2 bg-brand text-white rounded-lg font-semibold"
-                          >
-                            Save
-                          </button>
-                        </div>
-                      )}
+                      {showAddAddress && renderAddAddressForm(customer.id, false)}
                       <div className="divide-y divide-slate-100">
                         {(
                           customer.savedAddresses || [
                             `${customer.doorStreet}, ${customer.area}, ${customer.city}`,
                           ]
-                        ).map((addr, idx) => (
-                          <p key={idx} className="py-2 text-slate-700">
-                            {addr}
-                          </p>
-                        ))}
+                        ).map((addr, idx) => renderSavedAddressItem(addr, idx))}
                       </div>
                     </div>
 
@@ -1905,44 +2068,19 @@ export const CustomerMobileApp: React.FC = () => {
                             <h3 className="font-bold text-slate-900">Saved Service Addresses</h3>
                             <button
                               type="button"
-                              onClick={() => setShowAddAddress((v) => !v)}
+                              onClick={resetAndToggleAddAddress}
                               className="text-blue-700 font-semibold"
                             >
-                              + Add
+                              {showAddAddress ? 'Close' : '+ Add Address'}
                             </button>
                           </div>
-                          {showAddAddress && (
-                            <div className="flex gap-2">
-                              <input
-                                value={newAddressText}
-                                onChange={(e) => setNewAddressText(e.target.value)}
-                                placeholder="Enter new site / home address"
-                                className="flex-1 px-3 py-2 border border-slate-200 rounded-xl"
-                              />
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  if (!newAddressText.trim()) return;
-                                  addCustomerAddress(customer.id, newAddressText.trim());
-                                  setNewAddressText('');
-                                  setShowAddAddress(false);
-                                }}
-                                className="px-3 py-2 bg-blue-700 text-white rounded-xl font-semibold"
-                              >
-                                Save
-                              </button>
-                            </div>
-                          )}
+                          {showAddAddress && renderAddAddressForm(customer.id, true)}
                           <div className="divide-y divide-slate-100">
                             {(
                               customer.savedAddresses || [
                                 `${customer.doorStreet}, ${customer.area}, ${customer.city}`,
                               ]
-                            ).map((addr, idx) => (
-                              <p key={idx} className="py-2 text-slate-700 leading-relaxed">
-                                {addr}
-                              </p>
-                            ))}
+                            ).map((addr, idx) => renderSavedAddressItem(addr, idx))}
                           </div>
                         </div>
 
