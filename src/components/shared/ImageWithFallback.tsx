@@ -31,9 +31,14 @@ export const ImageWithFallback: React.FC<ImageWithFallbackProps> = ({
     );
   }
 
+  const resolvedSrc =
+    src && src.startsWith('/assets/') && import.meta.env.BASE_URL !== '/'
+      ? `${import.meta.env.BASE_URL.replace(/\/$/, '')}${src}`
+      : src;
+
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}

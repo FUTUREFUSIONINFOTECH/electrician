@@ -25,7 +25,9 @@ import {
   Users,
 } from 'lucide-react';
 import { useSystem } from '../../context/SystemContext';
+import { APP_LOGO_URL } from '../../data/seedData';
 import { WebModuleId, WebRole } from '../../types/system';
+import { ImageWithFallback } from '../shared/ImageWithFallback';
 import { AccountsBillingView } from './AccountsBillingView';
 import { AdminControlView } from './AdminControlView';
 import { CustomersBuildersView } from './CustomersBuildersView';
@@ -87,7 +89,7 @@ export const WebAdminShell: React.FC<{ embeddedInMonitor?: boolean }> = ({
   const [saEmail, setSaEmail] = useState('');
   const [saPhone, setSaPhone] = useState('');
   const [saPassword, setSaPassword] = useState('');
-  const [saCompany, setSaCompany] = useState('Kaveri MEP & Engineering Services Pvt. Ltd.');
+  const [saCompany, setSaCompany] = useState('SERVICE MANAGEMENT SYSTEM');
 
   const currentStaff = useMemo(() => {
     if (!webSession || webSession.type !== 'staff') return null;
@@ -141,16 +143,25 @@ export const WebAdminShell: React.FC<{ embeddedInMonitor?: boolean }> = ({
           {/* Left: Brand & Super Admin First-Time Flow Info */}
           <div className="lg:col-span-5 bg-brand-gradient text-white rounded-2xl p-7 flex flex-col justify-between space-y-6">
             <div className="space-y-4">
-              <div className="w-11 h-11 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center">
-                <ShieldCheck className="w-6 h-6 text-white" />
+              <div className="rounded-2xl overflow-hidden bg-slate-950 border border-amber-400/40 shadow-lg p-1.5">
+                <ImageWithFallback
+                  src={APP_LOGO_URL}
+                  alt="SERVICE MANAGEMENT SYSTEM"
+                  className="w-full h-36 sm:h-44 object-contain mx-auto"
+                />
               </div>
               <div>
-                <p className="text-xs font-medium text-amber-200">
-                  Kaveri MEP Unified Web Application
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-200">
+                  Since 2022 · Unified Web Portal
                 </p>
-                <h1 className="text-2xl font-bold tracking-tight mt-1">
-                  Role-Based Operations Portal
+                <h1 className="text-xl font-bold tracking-tight leading-snug mt-0.5">
+                  SERVICE MANAGEMENT SYSTEM
                 </h1>
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-white/95">
+                  Role-Based Operations Portal
+                </p>
                 <p className="text-xs text-white/80 mt-2 leading-relaxed">
                   One unified web portal controlled by the Super Admin. Register as Super Admin to
                   issue username & password logins for Admin, Purchase, and Accounts departments.
@@ -181,7 +192,7 @@ export const WebAdminShell: React.FC<{ embeddedInMonitor?: boolean }> = ({
               </div>
             </div>
 
-            <div className="pt-4 border-t border-white/15 flex items-center justify-between text-xs">
+            <div className="pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs">
               <button
                 type="button"
                 onClick={() => setPlatformView('purchase_mobile')}
@@ -197,6 +208,14 @@ export const WebAdminShell: React.FC<{ embeddedInMonitor?: boolean }> = ({
               >
                 <UserCheck className="w-3.5 h-3.5" />
                 <span>Customer Portal</span>
+              </button>
+              <button
+                type="button"
+                onClick={resetDemoData}
+                className="text-amber-200 hover:text-white font-semibold inline-flex items-center gap-1"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset Demo Data</span>
               </button>
             </div>
           </div>
@@ -510,11 +529,20 @@ export const WebAdminShell: React.FC<{ embeddedInMonitor?: boolean }> = ({
     >
       {/* 260px Role-Filtered Sidebar Navigation */}
       <aside className="lg:w-[260px] shrink-0 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col">
-        <div className="px-5 py-4 border-b border-slate-200">
-          <p className="text-base font-bold tracking-tight text-slate-900 whitespace-nowrap">
-            Kaveri MEP Suite
-          </p>
-          <p className="text-xs text-slate-500 mt-0.5">Unified Role-Based Web App</p>
+        <div className="p-3.5 border-b border-slate-200 space-y-2.5">
+          <div className="w-full rounded-xl overflow-hidden bg-slate-950 border border-slate-800 p-1">
+            <ImageWithFallback
+              src={APP_LOGO_URL}
+              alt="SERVICE MANAGEMENT SYSTEM"
+              className="w-full h-24 object-contain"
+            />
+          </div>
+          <div>
+            <p className="text-xs font-bold tracking-tight text-slate-900 leading-tight">
+              SERVICE MANAGEMENT SYSTEM
+            </p>
+            <p className="text-[11px] text-slate-500 mt-0.5 truncate">Unified Role-Based Web App</p>
+          </div>
         </div>
 
         {/* Active Signed-In User Card */}
@@ -629,10 +657,10 @@ export const WebAdminShell: React.FC<{ embeddedInMonitor?: boolean }> = ({
             <button
               type="button"
               onClick={resetDemoData}
-              className="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 border border-slate-200 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="px-3 py-1.5 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset Demo</span>
+              <span>Reset Demo Data</span>
             </button>
           </div>
         </header>

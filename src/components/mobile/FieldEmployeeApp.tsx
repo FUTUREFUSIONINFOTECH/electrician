@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Camera,
@@ -12,6 +12,7 @@ import {
   MapPin,
   PackagePlus,
   Receipt,
+  RotateCcw,
   Shield,
   Upload,
   User,
@@ -19,7 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { useSystem } from '../../context/SystemContext';
-import { DEMO_IMAGES } from '../../data/seedData';
+import { APP_LOGO_URL, DEMO_IMAGES } from '../../data/seedData';
 import { ServiceBooking } from '../../types/system';
 import { AndroidPhoneFrame } from '../shared/DeviceFrames';
 import { ImageWithFallback } from '../shared/ImageWithFallback';
@@ -41,6 +42,8 @@ export const FieldEmployeeApp: React.FC = () => {
     submitCompletionReport,
     submitProductRequest,
     uploadLocalPurchaseBill,
+    demoResetCount,
+    resetDemoData,
   } = useSystem();
 
   // Admin-Issued Employee Login State (No Self-Registration!)
@@ -59,6 +62,15 @@ export const FieldEmployeeApp: React.FC = () => {
   const [completionRemarks, setCompletionRemarks] = useState('');
   const [materialItem, setMaterialItem] = useState('');
   const [materialQty, setMaterialQty] = useState(1);
+
+  useEffect(() => {
+    if (demoResetCount > 0) {
+      setSelectedJobId(null);
+      setCompletionRemarks('');
+      setMaterialItem('');
+      setTab('jobs');
+    }
+  }, [demoResetCount]);
 
   // Local Shop Purchase State
   const [billPhotoPreview, setBillPhotoPreview] = useState<string>(DEMO_IMAGES.localBill);
@@ -184,25 +196,40 @@ export const FieldEmployeeApp: React.FC = () => {
               /* ADMIN-ISSUED LOGIN ONLY (NO SELF-REGISTRATION) */
               <div className="flex-1 overflow-y-auto bg-slate-50 flex flex-col">
                 <div className="bg-brand-gradient text-white px-5 pt-7 pb-8 rounded-b-[28px] shrink-0">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-white/80">
-                      Kaveri MEP Field Ops
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold text-white/85 truncate">
+                      SERVICE MANAGEMENT SYSTEM
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => setPlatformView('web_admin')}
-                      className="text-[11px] font-medium text-white/80 hover:text-white"
-                    >
-                      Office Panel
-                    </button>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={resetDemoData}
+                        className="text-[11px] font-semibold text-amber-200 hover:text-white inline-flex items-center gap-1"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        <span>Reset</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPlatformView('web_admin')}
+                        className="text-[11px] font-medium text-white/80 hover:text-white"
+                      >
+                        Office Panel
+                      </button>
+                    </div>
                   </div>
-                  <div className="w-12 h-12 rounded-2xl bg-white/20 border border-white/25 flex items-center justify-center mt-4">
-                    <Wrench className="w-6 h-6 text-white" />
+                  <div className="mt-3 rounded-2xl bg-slate-950 border border-amber-400/50 p-1.5 shadow-md">
+                    <ImageWithFallback
+                      src={APP_LOGO_URL}
+                      alt="SERVICE MANAGEMENT SYSTEM"
+                      className="w-full h-28 object-contain"
+                    />
                   </div>
-                  <h1 className="text-xl font-bold tracking-tight mt-3">
-                    Technician Sign In
-                  </h1>
-                  <p className="text-xs text-white/80 mt-1 leading-relaxed">
+                  <div className="mt-3">
+                    <p className="text-[11px] font-medium text-amber-200">Field Technician App</p>
+                    <h1 className="text-xl font-bold tracking-tight">Technician Sign In</h1>
+                  </div>
+                  <p className="text-xs text-white/80 mt-2 leading-relaxed">
                     Use the username & password assigned by your Office Admin to view jobs and
                     upload site bills.
                   </p>
@@ -300,23 +327,34 @@ export const FieldEmployeeApp: React.FC = () => {
                     <div className="space-y-5">
                       {/* Rich Dark Field Header */}
                       <div className="bg-brand-gradient text-white px-5 pt-4 pb-6 rounded-b-[28px] space-y-4">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <p className="text-[11px] text-amber-200 font-medium">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="text-[11px] text-amber-200 font-medium truncate">
                               {employee.specialty} Division · {employee.branchCity}
                             </p>
-                            <h2 className="text-lg font-bold tracking-tight mt-0.5">
+                            <h2 className="text-lg font-bold tracking-tight mt-0.5 truncate">
                               {employee.name}
                             </h2>
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => setTab('profile')}
-                            className="w-9 h-9 rounded-full bg-white/20 border border-white/25 text-white text-xs font-bold flex items-center justify-center shrink-0"
-                            aria-label="Open technician profile"
-                          >
-                            {employee.name.slice(0, 2).toUpperCase()}
-                          </button>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={resetDemoData}
+                              title="Reset Demo Data"
+                              className="px-2.5 py-1.5 rounded-xl bg-white/15 border border-white/25 text-amber-200 hover:text-white text-[11px] font-semibold inline-flex items-center gap-1"
+                            >
+                              <RotateCcw className="w-3 h-3" />
+                              <span>Reset</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setTab('profile')}
+                              className="w-9 h-9 rounded-full bg-white/20 border border-white/25 text-white text-xs font-bold flex items-center justify-center shrink-0"
+                              aria-label="Open technician profile"
+                            >
+                              {employee.name.slice(0, 2).toUpperCase()}
+                            </button>
+                          </div>
                         </div>
 
                         <div className="grid grid-cols-3 gap-2">
@@ -957,6 +995,15 @@ export const FieldEmployeeApp: React.FC = () => {
 
                       <button
                         type="button"
+                        onClick={resetDemoData}
+                        className="w-full min-h-[44px] bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl font-semibold flex items-center justify-center gap-2"
+                      >
+                        <RotateCcw className="w-4 h-4" />
+                        <span>Reset Demo Data (Restore Jobs)</span>
+                      </button>
+
+                      <button
+                        type="button"
                         onClick={() => {
                           setSelectedJobId(null);
                           logoutEmployee();
@@ -1019,6 +1066,14 @@ export const FieldEmployeeApp: React.FC = () => {
                 </p>
               </div>
               <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={resetDemoData}
+                  className="px-3 py-2 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 hover:bg-amber-100 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset Demo Data</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => {

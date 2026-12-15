@@ -11,13 +11,16 @@ import prodLiftRelayImg from '../assets/images/product_lift_relay_1797312199400.
 import prodCpvcPipeImg from '../assets/images/product_cpvc_pipe_1797312202311.jpg';
 import prodSineInverterImg from '../assets/images/product_sine_inverter_1797312201581.jpg';
 
+export const APP_LOGO_URL =
+  '/assets/aistudio/WhatsApp_Image_2026-12-15_at_5.25.09_PM_fba15e55.jpeg';
+
 export const COMPANY_INFO = {
-  name: 'Kaveri MEP & Engineering Services Pvt. Ltd.',
-  shortName: 'Kaveri MEP',
+  name: 'SERVICE MANAGEMENT SYSTEM',
+  shortName: 'SERVICE MANAGEMENT SYSTEM',
   gstin: '33AAACK8421M1Z7',
   address: 'No. 42, 100 Feet Road, Vadapalani, Chennai, Tamil Nadu - 600026',
   phone: '+91 44 2480 4920',
-  email: 'operations@kaverimep.in',
+  email: 'operations@servicemanagementsystem.in',
 };
 
 export const DEMO_IMAGES = {
@@ -60,7 +63,7 @@ export const INITIAL_SYSTEM_STATE: SystemState = {
     email: 'owner@kaverimep.in',
     phone: '9840011000',
     password: 'super@123',
-    companyName: 'Kaveri MEP & Engineering Services Pvt. Ltd.',
+    companyName: 'SERVICE MANAGEMENT SYSTEM',
     registeredAt: '2026-01-01',
   },
 

@@ -105,6 +105,7 @@ interface SystemContextValue {
   updateCustomerProfile: (customerId: string, updates: Partial<Customer>) => void;
   toastMessage: string | null;
   showToast: (msg: string) => void;
+  demoResetCount: number;
   resetDemoData: () => void;
   appTheme: AppThemeId;
   setAppTheme: (theme: AppThemeId) => void;
@@ -301,7 +302,15 @@ export const SystemProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
         return {
           ...parsed,
-          superAdmin: parsed.superAdmin ?? INITIAL_SYSTEM_STATE.superAdmin,
+          superAdmin: parsed.superAdmin
+            ? {
+                ...parsed.superAdmin,
+                companyName:
+                  parsed.superAdmin.companyName === 'Kaveri MEP & Engineering Services Pvt. Ltd.'
+                    ? 'SERVICE MANAGEMENT SYSTEM'
+                    : parsed.superAdmin.companyName,
+              }
+            : INITIAL_SYSTEM_STATE.superAdmin,
           webUsers:
             parsed.webUsers && parsed.webUsers.length > 0
               ? parsed.webUsers
@@ -367,6 +376,7 @@ export const SystemProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [loggedInEmployeeId, setLoggedInEmployeeId] = useState<string | null>(null);
   const [activeCustomerId, setActiveCustomerId] = useState<string>('CUST-001');
   const [loggedInCustomerId, setLoggedInCustomerId] = useState<string | null>(null);
+  const [demoResetCount, setDemoResetCount] = useState(0);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [appTheme, setAppTheme] = useState<AppThemeId>(() => {
     try {
@@ -419,13 +429,37 @@ export const SystemProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const resetDemoData = () => {
-    localStorage.removeItem(STORAGE_KEY);
-    setState(INITIAL_SYSTEM_STATE);
-    setWebSession(null);
-    setLoggedInPurchaseUserId(null);
-    setLoggedInEmployeeId(null);
-    setLoggedInCustomerId(null);
-    showToast('Demo environment reset to initial sample records.');
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore storage errors
+    }
+    const freshState: SystemState = JSON.parse(JSON.stringify(INITIAL_SYSTEM_STATE));
+    setState(freshState);
+
+    // Keep demo sessions active if the signed-in user exists in the seeded demo dataset,
+    // otherwise clear custom/newly registered sessions cleanly.
+    setWebSession((prev) => {
+      if (!prev) return null;
+      if (prev.type === 'super_admin') {
+        return freshState.superAdmin && prev.email === freshState.superAdmin.email ? prev : null;
+      }
+      return freshState.webUsers.some((u) => u.id === prev.userId) ? prev : null;
+    });
+    setLoggedInPurchaseUserId((prev) => {
+      if (!prev) return null;
+      const isSeedSuper = freshState.superAdmin?.id === prev;
+      const isSeedPur = freshState.webUsers.some((u) => u.id === prev && u.role === 'purchase');
+      return isSeedSuper || isSeedPur ? prev : null;
+    });
+    setLoggedInEmployeeId((prev) =>
+      prev && freshState.employees.some((e) => e.id === prev) ? prev : null
+    );
+    setLoggedInCustomerId((prev) =>
+      prev && freshState.customers.some((c) => c.id === prev) ? prev : null
+    );
+    setDemoResetCount((c) => c + 1);
+    showToast('Demo data reset! Fresh sample records restored.');
   };
 
   const registerSuperAdmin: SystemContextValue['registerSuperAdmin'] = (input) => {
@@ -441,7 +475,7 @@ export const SystemProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       email: cleanEmail,
       phone: cleanPhone,
       password: input.password,
-      companyName: input.companyName?.trim() || 'Kaveri MEP & Engineering Services Pvt. Ltd.',
+      companyName: input.companyName?.trim() || 'SERVICE MANAGEMENT SYSTEM',
       registeredAt: new Date().toISOString().slice(0, 10),
     };
     setState((prev) => ({
@@ -2124,6 +2158,7 @@ export const SystemProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         updateCustomerProfile,
         toastMessage,
         showToast,
+        demoResetCount,
         resetDemoData,
         appTheme,
         setAppTheme,

@@ -73,7 +73,7 @@ interface DesktopMonitorFrameProps {
 
 export const DesktopMonitorFrame: React.FC<DesktopMonitorFrameProps> = ({
   children,
-  url = 'https://ops.kaverimep.in/admin',
+  url = 'https://ops.servicemanagementsystem.in/admin',
   rightLabel = 'Office Web Application',
 }) => {
   return (

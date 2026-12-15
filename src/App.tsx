@@ -4,29 +4,46 @@ import {
   Monitor,
   Package,
   Palette,
+  RotateCcw,
   Smartphone,
   UserCheck,
 } from 'lucide-react';
 import { SystemProvider, useSystem } from './context/SystemContext';
+import { APP_LOGO_URL } from './data/seedData';
 import { CustomerMobileApp } from './components/mobile/CustomerMobileApp';
 import { FieldEmployeeApp } from './components/mobile/FieldEmployeeApp';
 import { PurchaseMobileApp } from './components/mobile/PurchaseMobileApp';
 import { DesktopMonitorFrame } from './components/shared/DeviceFrames';
+import { ImageWithFallback } from './components/shared/ImageWithFallback';
 import { WebAdminShell } from './components/web/WebAdminShell';
 import { APP_THEMES } from './theme/themes';
 
 const AppWorkspace: React.FC = () => {
-  const { platformView, setPlatformView, appTheme, setAppTheme, toastMessage } = useSystem();
+  const {
+    platformView,
+    setPlatformView,
+    appTheme,
+    setAppTheme,
+    resetDemoData,
+    toastMessage,
+  } = useSystem();
   const [monitorFrameMode, setMonitorFrameMode] = useState(true);
   const isWebView = platformView === 'web_admin';
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-200/60">
       {/* Compact Global Platform Switcher Bar */}
-      <div className="no-print lg:sticky lg:top-0 z-50 bg-slate-900 text-white border-b border-slate-800 px-4 sm:px-6 h-12 flex items-center justify-between gap-4">
-        <span className="text-sm font-bold tracking-tight whitespace-nowrap shrink-0">
-          Kaveri MEP Suite
-        </span>
+      <div className="no-print lg:sticky lg:top-0 z-50 bg-slate-900 text-white border-b border-slate-800 px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5 shrink-0">
+          <ImageWithFallback
+            src={APP_LOGO_URL}
+            alt="SERVICE MANAGEMENT SYSTEM Logo"
+            className="h-11 w-16 rounded-lg object-contain bg-slate-950 border border-amber-400/40 shrink-0"
+          />
+          <span className="text-xs sm:text-sm font-bold tracking-tight whitespace-nowrap">
+            SERVICE MANAGEMENT SYSTEM
+          </span>
+        </div>
 
         <div className="flex items-center gap-1 p-1 bg-slate-800 rounded-lg overflow-x-auto">
           <button
@@ -106,6 +123,17 @@ const AppWorkspace: React.FC = () => {
             </span>
           </div>
 
+          <button
+            type="button"
+            onClick={resetDemoData}
+            title="Reset all demo data back to fresh initial records"
+            className="px-2.5 py-1 text-xs font-semibold text-amber-300 hover:text-white bg-slate-800 hover:bg-slate-700 border border-amber-400/30 rounded-md inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <RotateCcw className="w-3 h-3" />
+            <span className="hidden sm:inline">Reset Demo Data</span>
+            <span className="sm:hidden">Reset</span>
+          </button>
+
           {isWebView && (
             <button
               type="button"
@@ -123,7 +151,7 @@ const AppWorkspace: React.FC = () => {
       <div className="flex-1">
         {platformView === 'web_admin' &&
           (monitorFrameMode ? (
-            <DesktopMonitorFrame url="https://ops.kaverimep.in">
+            <DesktopMonitorFrame url="https://ops.servicemanagementsystem.in">
               <WebAdminShell embeddedInMonitor />
             </DesktopMonitorFrame>
           ) : (
