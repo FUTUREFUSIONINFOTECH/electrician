@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Calendar, Check, MapPin, Plus, UserCheck } from 'lucide-react';
+import { Calendar, Camera, Check, MapPin, Plus, UserCheck, X } from 'lucide-react';
 import { useSystem } from '../../context/SystemContext';
 import { ComplaintStatus, JobStatus, ServiceBooking, ServiceCategoryName } from '../../types/system';
 import { ImageWithFallback } from '../shared/ImageWithFallback';
@@ -20,6 +20,11 @@ export const EnquiriesBookingsView: React.FC = () => {
   const [selectedJobId, setSelectedJobId] = useState<string>(state.bookings[0]?.id || '');
   const [showEnquiryModal, setShowEnquiryModal] = useState(false);
   const [showBookingModal, setShowBookingModal] = useState(false);
+  const [lightboxPhoto, setLightboxPhoto] = useState<{
+    url: string;
+    title: string;
+    meta?: string;
+  } | null>(null);
 
   const [enqForm, setEnqForm] = useState({
     customerName: '',
@@ -172,8 +177,16 @@ export const EnquiriesBookingsView: React.FC = () => {
                     {job.workDescription}
                   </p>
                   <div className="flex items-center justify-between text-xs text-slate-500 mt-2.5">
-                    <span>
-                      {job.serviceCategory} · {job.city}
+                    <span className="inline-flex items-center gap-2">
+                      <span>
+                        {job.serviceCategory} · {job.city}
+                      </span>
+                      {job.workPhotos.length > 0 && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded">
+                          <Camera className="w-3 h-3" />
+                          {job.workPhotos.length}
+                        </span>
+                      )}
                     </span>
                     <span className="font-mono tabular-nums text-slate-800 font-medium">
                       {formatINR(job.agreedAmount)}
@@ -282,25 +295,50 @@ export const EnquiriesBookingsView: React.FC = () => {
               {selectedJob.workPhotos.length > 0 && (
                 <div className="border-t border-slate-200 pt-4 space-y-3">
                   <h4 className="text-xs font-semibold text-slate-900">
-                    Field Work Photographs ({selectedJob.workPhotos.length})
+                    Site, Issue & Field Work Photographs ({selectedJob.workPhotos.length})
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {selectedJob.workPhotos.map((photo) => (
-                      <div key={photo.id} className="border border-slate-200 rounded-lg overflow-hidden">
-                        <ImageWithFallback
-                          src={photo.url}
-                          alt={photo.caption}
-                          className="w-full h-36 object-cover"
-                        />
-                        <div className="p-2.5 text-xs">
-                          <div className="flex items-center justify-between text-slate-500">
-                            <span className="font-medium text-blue-700">{photo.stage} Photo</span>
-                            <span>{photo.uploadedAt}</span>
+                    {selectedJob.workPhotos.map((photo) => {
+                      const isCustomerUpload =
+                        photo.uploadedBy.includes('Individual') ||
+                        photo.uploadedBy.includes('Builder');
+                      return (
+                        <button
+                          key={photo.id}
+                          type="button"
+                          onClick={() =>
+                            setLightboxPhoto({
+                              url: photo.url,
+                              title: photo.caption,
+                              meta: `${photo.stage} Photo · Uploaded by ${photo.uploadedBy} (${photo.uploadedAt})`,
+                            })
+                          }
+                          className="text-left border border-slate-200 hover:border-blue-400 rounded-lg overflow-hidden transition-colors"
+                        >
+                          <ImageWithFallback
+                            src={photo.url}
+                            alt={photo.caption}
+                            className="w-full h-36 object-cover"
+                          />
+                          <div className="p-2.5 text-xs">
+                            <div className="flex items-center justify-between text-slate-500 gap-2">
+                              <span
+                                className={`font-medium ${
+                                  isCustomerUpload ? 'text-amber-700' : 'text-blue-700'
+                                }`}
+                              >
+                                {isCustomerUpload ? 'Customer Issue / Site' : `${photo.stage} Photo`}
+                              </span>
+                              <span>{photo.uploadedAt}</span>
+                            </div>
+                            <p className="text-slate-800 mt-1 font-medium">{photo.caption}</p>
+                            <p className="text-[11px] text-slate-500 mt-0.5">
+                              By: {photo.uploadedBy}
+                            </p>
                           </div>
-                          <p className="text-slate-800 mt-1">{photo.caption}</p>
-                        </div>
-                      </div>
-                    ))}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -389,19 +427,60 @@ export const EnquiriesBookingsView: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {state.complaints.map((c) => (
-                  <tr key={c.id} className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 font-mono text-slate-700 whitespace-nowrap">
-                      <p>{c.id}</p>
-                      <p className="text-[11px] text-slate-500">{c.priority}</p>
-                    </td>
-                    <td className="py-3 px-4">
-                      <p className="font-semibold text-slate-900">{c.customerName}</p>
-                      <p className="text-slate-500">
-                        {c.serviceCategory} · {c.location}
-                      </p>
-                    </td>
-                    <td className="py-3 px-4 max-w-sm text-slate-700">{c.description}</td>
+                {state.complaints.map((c) => {
+                  const photos =
+                    c.photoUrls && c.photoUrls.length > 0
+                      ? c.photoUrls
+                      : c.photoUrl
+                        ? [c.photoUrl]
+                        : [];
+                  return (
+                    <tr key={c.id} className="hover:bg-slate-50/80">
+                      <td className="py-3 px-4 font-mono text-slate-700 whitespace-nowrap align-top">
+                        <p>{c.id}</p>
+                        <p className="text-[11px] text-slate-500">{c.priority}</p>
+                        {c.relatedJobId && (
+                          <p className="text-[11px] text-blue-700 mt-0.5">{c.relatedJobId}</p>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 align-top">
+                        <p className="font-semibold text-slate-900">{c.customerName}</p>
+                        {c.projectOrSite && (
+                          <p className="text-[11px] font-medium text-blue-700 mt-0.5">
+                            Site: {c.projectOrSite}
+                          </p>
+                        )}
+                        <p className="text-slate-500">
+                          {c.serviceCategory} · {c.location}
+                        </p>
+                      </td>
+                      <td className="py-3 px-4 max-w-sm text-slate-700 align-top">
+                        <p>{c.description}</p>
+                        {photos.length > 0 && (
+                          <div className="flex flex-wrap gap-2 mt-2">
+                            {photos.map((url, idx) => (
+                              <button
+                                key={`${c.id}-img-${idx}`}
+                                type="button"
+                                onClick={() =>
+                                  setLightboxPhoto({
+                                    url,
+                                    title: `${c.id} · ${c.customerName}`,
+                                    meta: `${c.projectOrSite || c.location} · Photo ${idx + 1} of ${photos.length}`,
+                                  })
+                                }
+                                className="group relative rounded-lg overflow-hidden border border-slate-200 hover:border-blue-500 transition-colors"
+                              >
+                                <ImageWithFallback
+                                  src={url}
+                                  alt={`${c.id} issue photo ${idx + 1}`}
+                                  className="w-14 h-14 object-cover"
+                                />
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </td>
                     <td className="py-3 px-4">
                       <select
                         value={c.assignedEmployeeId || ''}
@@ -435,8 +514,9 @@ export const EnquiriesBookingsView: React.FC = () => {
                         )}
                       </select>
                     </td>
-                  </tr>
-                ))}
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -647,6 +727,44 @@ export const EnquiriesBookingsView: React.FC = () => {
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {lightboxPhoto && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4"
+          onClick={() => setLightboxPhoto(null)}
+        >
+          <div
+            className="bg-white rounded-xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-slate-900 truncate">
+                  {lightboxPhoto.title}
+                </p>
+                {lightboxPhoto.meta && (
+                  <p className="text-xs text-slate-500 truncate">{lightboxPhoto.meta}</p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setLightboxPhoto(null)}
+                className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"
+                aria-label="Close photo preview"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="bg-slate-900 flex items-center justify-center max-h-[75vh] overflow-hidden">
+              <ImageWithFallback
+                src={lightboxPhoto.url}
+                alt={lightboxPhoto.title}
+                className="max-h-[75vh] w-auto object-contain"
+              />
+            </div>
+          </div>
         </div>
       )}
     </div>

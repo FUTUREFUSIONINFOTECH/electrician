@@ -124,6 +124,8 @@ interface SystemContextValue {
     projectId?: string;
     siteId?: string;
     siteName?: string;
+    serviceAddress?: string;
+    issuePhotoUrls?: string[];
   }) => void;
   assignEmployeesToBooking: (bookingId: string, employeeIds: string[]) => void;
   updateJobStatus: (bookingId: string, status: JobStatus) => void;
@@ -246,6 +248,9 @@ interface SystemContextValue {
     description: string;
     priority: Complaint['priority'];
     relatedJobId?: string;
+    projectOrSite?: string;
+    photoUrl?: string;
+    photoUrls?: string[];
   }) => void;
   updateComplaint: (id: string, status: ComplaintStatus, assignedEmployeeId?: string, resolutionRemarks?: string) => void;
 }
@@ -287,6 +292,9 @@ export const SystemProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         );
         const seedLocalBillImgs = new Map(
           INITIAL_SYSTEM_STATE.localPurchases.map((l) => [l.id, l.billPhotoUrl])
+        );
+        const seedComplaintImgs = new Map(
+          INITIAL_SYSTEM_STATE.complaints.map((c) => [c.id, c.photoUrl])
         );
         const keepOrSeed = (current: string | undefined, seedVal: string | undefined) =>
           current && current.startsWith('data:') ? current : seedVal || current;
@@ -330,6 +338,19 @@ export const SystemProvider: React.FC<{ children: React.ReactNode }> = ({ childr
               keepOrSeed(lp.billPhotoUrl, seedLocalBillImgs.get(lp.id)) ||
               DEMO_IMAGES.localBill,
           })),
+          complaints: (parsed.complaints || []).map((cmp) => {
+            const hydratedUrl = keepOrSeed(cmp.photoUrl, seedComplaintImgs.get(cmp.id));
+            return {
+              ...cmp,
+              photoUrl: hydratedUrl,
+              photoUrls:
+                cmp.photoUrls && cmp.photoUrls.length > 0
+                  ? cmp.photoUrls.map((u) => (u.startsWith('data:') ? u : hydratedUrl || u))
+                  : hydratedUrl
+                    ? [hydratedUrl]
+                    : undefined,
+            };
+          }),
         };
       }
     } catch {
@@ -851,6 +872,16 @@ export const SystemProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const cust = prev.customers.find((c) => c.id === input.customerId);
       if (!cust) return prev;
       const jobId = nextSeqId('JOB-2026-', prev.bookings.map((b) => b.id));
+      const attachedPhotos = (input.issuePhotoUrls || []).map((url, idx) => ({
+        id: `CWP-${Date.now().toString().slice(-4)}-${idx + 1}`,
+        stage: 'Before' as const,
+        url,
+        caption: input.siteName
+          ? `Customer Site Photo (${input.siteName})`
+          : 'Customer Work / Issue Photo',
+        uploadedAt: 'Just now',
+        uploadedBy: `${cust.name} (${cust.customerType})`,
+      }));
       const newJob: ServiceBooking = {
         id: jobId,
         customerId: cust.id,
@@ -861,7 +892,7 @@ export const SystemProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         siteId: input.siteId,
         siteName: input.siteName,
         contactNumber: cust.mobile,
-        serviceAddress: `${cust.doorStreet}, ${cust.area}, ${cust.city}`,
+        serviceAddress: input.serviceAddress || `${cust.doorStreet}, ${cust.area}, ${cust.city}`,
         city: cust.city,
         serviceCategory: input.serviceCategory,
         workDescription: input.workDescription,
@@ -873,7 +904,8 @@ export const SystemProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         advanceAmount: 0,
         priority: input.priority,
         status: input.assignedEmployeeIds.length ? 'Assigned' : 'New',
-        workPhotos: [],
+        workPhotos: attachedPhotos,
+        issuePhotoUrls: input.issuePhotoUrls,
         materialsUsed: [],
       };
       return {
@@ -883,12 +915,12 @@ export const SystemProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           channel: 'WhatsApp',
           recipient: `${cust.name} (${cust.mobile})`,
           title: `Booking Confirmed: ${jobId}`,
-          message: `${input.serviceCategory} service scheduled for ${input.preferredDate}.`,
+          message: `${input.serviceCategory} service scheduled for ${input.preferredDate}${attachedPhotos.length ? ` with ${attachedPhotos.length} site photo(s)` : ''}.`,
           module: 'Service Bookings',
         }),
       };
     });
-    showToast('Service booking created and customer notified.');
+    showToast('Service booking created with site details & notified.');
   };
 
   const assignEmployeesToBooking: SystemContextValue['assignEmployeesToBooking'] = (
@@ -2000,6 +2032,11 @@ export const SystemProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setState((prev) => {
       const cust = prev.customers.find((c) => c.id === input.customerId);
       const id = nextSeqId('CMP-2026-', prev.complaints.map((c) => c.id));
+      const photos = input.photoUrls?.length
+        ? input.photoUrls
+        : input.photoUrl
+          ? [input.photoUrl]
+          : [];
       const newComp: Complaint = {
         id,
         customerId: input.customerId,
@@ -2007,7 +2044,10 @@ export const SystemProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         mobile: cust?.mobile || '',
         serviceCategory: input.serviceCategory,
         relatedJobId: input.relatedJobId,
+        projectOrSite: input.projectOrSite,
         description: input.description,
+        photoUrl: photos[0],
+        photoUrls: photos.length > 0 ? photos : undefined,
         complaintDate: new Date().toISOString().slice(0, 10),
         location: `${cust?.area || ''}, ${cust?.city || 'Chennai'}`,
         priority: input.priority,
@@ -2019,13 +2059,13 @@ export const SystemProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         notifications: pushNotification(prev, {
           channel: 'Push FCM',
           recipient: 'Admin Desk',
-          title: `New Customer Complaint ${id}`,
-          message: `${cust?.name || 'Customer'} raised ${input.priority} ${input.serviceCategory} complaint.`,
+          title: `New Customer Issue ${id}`,
+          message: `${cust?.name || 'Customer'} raised ${input.priority} ${input.serviceCategory} issue${photos.length ? ` (${photos.length} photo attached)` : ''}.`,
           module: 'Complaints',
         }),
       };
     });
-    showToast('Complaint registered and assigned to Admin review queue.');
+    showToast('Issue & photo attachment sent to Office Admin.');
   };
 
   const updateComplaint: SystemContextValue['updateComplaint'] = (

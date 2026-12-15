@@ -276,6 +276,7 @@ export interface ServiceBooking {
   status: JobStatus;
   checkIn?: GpsCheckIn;
   workPhotos: WorkPhoto[];
+  issuePhotoUrls?: string[];
   materialsUsed: { name: string; quantity: number; unit: string }[];
   completionRemarks?: string;
   completedAt?: string;
@@ -507,6 +508,7 @@ export interface Complaint {
   projectOrSite?: string;
   description: string;
   photoUrl?: string;
+  photoUrls?: string[];
   complaintDate: string;
   location: string;
   priority: 'Normal' | 'High' | 'Critical';

@@ -4,6 +4,7 @@ import {
   ArrowUpDown,
   Building2,
   CalendarPlus,
+  Camera,
   Check,
   ChevronRight,
   CreditCard,
@@ -18,12 +19,14 @@ import {
   ShieldCheck,
   Smartphone,
   Sun,
+  Upload,
   User,
   Wrench,
   X,
   Zap,
 } from 'lucide-react';
 import { useSystem } from '../../context/SystemContext';
+import { DEMO_IMAGES } from '../../data/seedData';
 import { GstInvoice, QuotationEstimate, ServiceCategoryName } from '../../types/system';
 import { AndroidPhoneFrame, DesktopMonitorFrame } from '../shared/DeviceFrames';
 import { ImageWithFallback } from '../shared/ImageWithFallback';
@@ -114,11 +117,16 @@ export const CustomerMobileApp: React.FC = () => {
   const [bookDate, setBookDate] = useState('2026-12-16');
   const [bookDesc, setBookDesc] = useState('');
   const [selectedAddress, setSelectedAddress] = useState('');
+  const [bookSiteKey, setBookSiteKey] = useState('');
+  const [bookPhotos, setBookPhotos] = useState<string[]>([]);
 
   const [complaintSheetOpen, setComplaintSheetOpen] = useState(false);
   const [compCategory, setCompCategory] = useState<ServiceCategoryName>('Electrical');
   const [compDesc, setCompDesc] = useState('');
   const [compPriority, setCompPriority] = useState<'Normal' | 'High' | 'Critical'>('High');
+  const [compSiteLabel, setCompSiteLabel] = useState('');
+  const [compRelatedJobId, setCompRelatedJobId] = useState('');
+  const [compPhotos, setCompPhotos] = useState<string[]>([]);
 
   const [newAddressText, setNewAddressText] = useState('');
   const [showAddAddress, setShowAddAddress] = useState(false);
@@ -177,17 +185,128 @@ export const CustomerMobileApp: React.FC = () => {
     setTab('home');
   };
 
+  const builderSiteOptions = myProjects.flatMap((prj) =>
+    prj.sites.map((site) => ({
+      key: `${prj.id}::${site.id}`,
+      projectId: prj.id,
+      siteId: site.id,
+      siteName: `${prj.projectName} — ${site.siteName}`,
+      address: site.address,
+    }))
+  );
+
+  const samplePhotoForCategory = (cat: ServiceCategoryName): string => {
+    if (cat === 'Lift') return DEMO_IMAGES.liftMachine;
+    if (cat === 'Inverter') return DEMO_IMAGES.inverterBackup;
+    if (cat === 'Plumbing') return DEMO_IMAGES.chennaiSite;
+    return DEMO_IMAGES.electricalPanel;
+  };
+
+  const handleMultiFileUpload = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    setter: React.Dispatch<React.SetStateAction<string[]>>
+  ) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    files.forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          setter((prev) => [...prev, reader.result as string].slice(0, 4));
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+    e.target.value = '';
+  };
+
+  const renderPhotoAttachmentField = (
+    photos: string[],
+    setter: React.Dispatch<React.SetStateAction<string[]>>,
+    category: ServiceCategoryName,
+    title: string
+  ) => (
+    <div className="space-y-2 p-3 bg-slate-50 border border-slate-200 rounded-xl">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-semibold text-slate-700 flex items-center gap-1.5">
+          <Camera className="w-3.5 h-3.5 text-brand" />
+          <span>{title}</span>
+        </span>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              setter((prev) =>
+                prev.length >= 4 ? prev : [...prev, samplePhotoForCategory(category)]
+              )
+            }
+            className="text-[11px] font-semibold text-slate-600 hover:text-brand"
+          >
+            + Sample Photo
+          </button>
+          <label className="px-2.5 py-1 bg-white border border-slate-200 hover:border-brand rounded-lg text-[11px] font-semibold text-brand inline-flex items-center gap-1 cursor-pointer">
+            <Upload className="w-3 h-3" />
+            <span>Upload Photo</span>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              capture="environment"
+              onChange={(e) => handleMultiFileUpload(e, setter)}
+              className="hidden"
+            />
+          </label>
+        </div>
+      </div>
+      {photos.length > 0 ? (
+        <div className="grid grid-cols-4 gap-2 pt-1">
+          {photos.map((url, idx) => (
+            <div key={idx} className="relative rounded-lg overflow-hidden border border-slate-200">
+              <ImageWithFallback
+                src={url}
+                alt={`Attachment ${idx + 1}`}
+                className="w-full h-14 object-cover"
+              />
+              <button
+                type="button"
+                onClick={() => setter((prev) => prev.filter((_, i) => i !== idx))}
+                className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-slate-900/80 text-white flex items-center justify-center"
+                aria-label="Remove photo"
+              >
+                <X className="w-2.5 h-2.5" />
+              </button>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="text-[11px] text-slate-500">
+          Attach site, fault, or equipment photos (max 4) for technician & admin review.
+        </p>
+      )}
+    </div>
+  );
+
   const openBookSheet = (category: ServiceCategoryName) => {
     setBookCategory(category);
     setSelectedAddress(
       customer?.savedAddresses?.[0] || `${customer?.doorStreet}, ${customer?.city}`
     );
+    setBookSiteKey(builderSiteOptions[0]?.key || '');
+    setBookPhotos([]);
     setBookingSheetOpen(true);
+  };
+
+  const openComplaintModal = () => {
+    setCompSiteLabel(builderSiteOptions[0]?.siteName || '');
+    setCompRelatedJobId('');
+    setCompPhotos([]);
+    setComplaintSheetOpen(true);
   };
 
   const handleBookService = (e: React.FormEvent) => {
     e.preventDefault();
     if (!customer || !bookDesc.trim()) return;
+    const matchedSite = builderSiteOptions.find((s) => s.key === bookSiteKey);
     createBooking({
       customerId: customer.id,
       serviceCategory: bookCategory,
@@ -203,8 +322,14 @@ export const CustomerMobileApp: React.FC = () => {
               : 850,
       priority: 'Standard',
       assignedEmployeeIds: [],
+      projectId: matchedSite?.projectId,
+      siteId: matchedSite?.siteId,
+      siteName: matchedSite?.siteName,
+      serviceAddress: matchedSite?.address || selectedAddress,
+      issuePhotoUrls: bookPhotos.length > 0 ? bookPhotos : undefined,
     });
     setBookDesc('');
+    setBookPhotos([]);
     setBookingSheetOpen(false);
     setTab('activity');
   };
@@ -217,8 +342,13 @@ export const CustomerMobileApp: React.FC = () => {
       serviceCategory: compCategory,
       description: compDesc,
       priority: compPriority,
+      relatedJobId: compRelatedJobId || undefined,
+      projectOrSite: compSiteLabel || undefined,
+      photoUrl: compPhotos[0],
+      photoUrls: compPhotos.length > 0 ? compPhotos : undefined,
     });
     setCompDesc('');
+    setCompPhotos([]);
     setComplaintSheetOpen(false);
   };
 
@@ -656,10 +786,20 @@ export const CustomerMobileApp: React.FC = () => {
                       </div>
                     </div>
 
-                    <div>
-                      <h2 className="text-sm font-bold text-slate-900 mb-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <h2 className="text-sm font-bold text-slate-900">
                         Book a Service Online
                       </h2>
+                      <button
+                        type="button"
+                        onClick={openComplaintModal}
+                        className="px-3.5 py-2 bg-amber-50 border border-amber-200 hover:border-amber-400 text-amber-900 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5"
+                      >
+                        <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+                        <span>Report Site / Service Issue (+ Photo)</span>
+                      </button>
+                    </div>
+                    <div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         {SERVICE_TILES.map((tile) => {
                           const Icon = tile.icon;
@@ -918,25 +1058,48 @@ export const CustomerMobileApp: React.FC = () => {
                     <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
                       <div className="flex items-center justify-between">
                         <h3 className="text-sm font-bold text-slate-900">
-                          Support & Complaints ({myComplaints.length})
+                          Support & Issues ({myComplaints.length})
                         </h3>
                         <button
                           type="button"
-                          onClick={() => setComplaintSheetOpen(true)}
-                          className="px-3 py-1.5 bg-amber-50 text-amber-800 font-semibold rounded-lg"
+                          onClick={openComplaintModal}
+                          className="px-3 py-1.5 bg-amber-50 text-amber-800 font-semibold rounded-lg inline-flex items-center gap-1"
                         >
-                          Raise Complaint
+                          <Camera className="w-3.5 h-3.5" />
+                          <span>Report Issue + Photo</span>
                         </button>
                       </div>
-                      {myComplaints.map((c) => (
-                        <div key={c.id} className="pt-2 border-t border-slate-100 space-y-1">
-                          <div className="flex justify-between">
-                            <span className="font-mono font-semibold text-slate-900">{c.id}</span>
-                            <StatusText status={c.status} />
+                      {myComplaints.map((c) => {
+                        const photos = c.photoUrls?.length
+                          ? c.photoUrls
+                          : c.photoUrl
+                            ? [c.photoUrl]
+                            : [];
+                        return (
+                          <div key={c.id} className="pt-2.5 border-t border-slate-100 space-y-2">
+                            <div className="flex justify-between">
+                              <span className="font-mono font-semibold text-slate-900">
+                                {c.id}
+                                {c.projectOrSite ? ` · ${c.projectOrSite}` : ''}
+                              </span>
+                              <StatusText status={c.status} />
+                            </div>
+                            <p className="text-slate-600">{c.description}</p>
+                            {photos.length > 0 && (
+                              <div className="grid grid-cols-3 gap-2">
+                                {photos.map((url, idx) => (
+                                  <ImageWithFallback
+                                    key={idx}
+                                    src={url}
+                                    alt={`Issue photo ${idx + 1}`}
+                                    className="w-full h-20 object-cover rounded-lg border border-slate-200"
+                                  />
+                                ))}
+                              </div>
+                            )}
                           </div>
-                          <p className="text-slate-600">{c.description}</p>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 )}
@@ -948,7 +1111,7 @@ export const CustomerMobileApp: React.FC = () => {
               <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
                 <form
                   onSubmit={handleBookService}
-                  className="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-6 space-y-4 text-xs shadow-xl"
+                  className="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-6 space-y-3.5 text-xs shadow-xl max-h-[90vh] overflow-y-auto"
                 >
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-bold text-slate-900">
@@ -958,6 +1121,20 @@ export const CustomerMobileApp: React.FC = () => {
                       <X className="w-4 h-4 text-slate-500" />
                     </button>
                   </div>
+                  {isBuilder && builderSiteOptions.length > 0 && (
+                    <select
+                      value={bookSiteKey}
+                      onChange={(e) => setBookSiteKey(e.target.value)}
+                      className="w-full min-h-[42px] px-3 bg-slate-50 border border-slate-200 rounded-xl"
+                    >
+                      <option value="">General Builder Address</option>
+                      {builderSiteOptions.map((s) => (
+                        <option key={s.key} value={s.key}>
+                          Site: {s.siteName}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                   <select
                     value={selectedAddress}
                     onChange={(e) => setSelectedAddress(e.target.value)}
@@ -987,6 +1164,12 @@ export const CustomerMobileApp: React.FC = () => {
                     placeholder={`Describe your ${bookCategory} work requirement...`}
                     className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl"
                   />
+                  {renderPhotoAttachmentField(
+                    bookPhotos,
+                    setBookPhotos,
+                    bookCategory,
+                    'Site / Work Photos (Optional)'
+                  )}
                   <button
                     type="submit"
                     className="w-full min-h-[44px] bg-brand text-white rounded-xl font-semibold text-sm flex items-center justify-center gap-2"
@@ -998,17 +1181,17 @@ export const CustomerMobileApp: React.FC = () => {
               </div>
             )}
 
-            {/* Website Modal: Raise Complaint */}
+            {/* Website Modal: Raise Complaint / Issue */}
             {complaintSheetOpen && customer && (
               <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
                 <form
                   onSubmit={handleComplaintSubmit}
-                  className="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-6 space-y-4 text-xs shadow-xl"
+                  className="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-6 space-y-3.5 text-xs shadow-xl max-h-[90vh] overflow-y-auto"
                 >
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
                       <AlertTriangle className="w-4 h-4 text-amber-600" />
-                      <span>Register Complaint</span>
+                      <span>Report Issue / Complaint</span>
                     </h3>
                     <button type="button" onClick={() => setComplaintSheetOpen(false)}>
                       <X className="w-4 h-4 text-slate-500" />
@@ -1037,19 +1220,53 @@ export const CustomerMobileApp: React.FC = () => {
                       <option value="Critical">Critical</option>
                     </select>
                   </div>
+                  {isBuilder && builderSiteOptions.length > 0 && (
+                    <select
+                      value={compSiteLabel}
+                      onChange={(e) => setCompSiteLabel(e.target.value)}
+                      className="w-full min-h-[42px] px-3 bg-slate-50 border border-slate-200 rounded-xl"
+                    >
+                      <option value="">Select Construction Site (Optional)</option>
+                      {builderSiteOptions.map((s) => (
+                        <option key={s.key} value={s.siteName}>
+                          {s.siteName}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  {myBookings.length > 0 && (
+                    <select
+                      value={compRelatedJobId}
+                      onChange={(e) => setCompRelatedJobId(e.target.value)}
+                      className="w-full min-h-[42px] px-3 bg-slate-50 border border-slate-200 rounded-xl"
+                    >
+                      <option value="">Related Service Job (Optional)</option>
+                      {myBookings.map((b) => (
+                        <option key={b.id} value={b.id}>
+                          {b.id} · {b.serviceCategory}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                   <textarea
                     required
                     rows={3}
                     value={compDesc}
                     onChange={(e) => setCompDesc(e.target.value)}
-                    placeholder="Describe the issue..."
+                    placeholder="Describe the issue at your home or construction site..."
                     className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl"
                   />
+                  {renderPhotoAttachmentField(
+                    compPhotos,
+                    setCompPhotos,
+                    compCategory,
+                    'Attach Issue / Fault Photos'
+                  )}
                   <button
                     type="submit"
                     className="w-full min-h-[44px] bg-brand text-white rounded-xl font-semibold text-sm"
                   >
-                    Submit Complaint
+                    Submit Issue & Photos
                   </button>
                 </form>
               </div>
@@ -1291,6 +1508,25 @@ export const CustomerMobileApp: React.FC = () => {
                                 );
                               })}
                             </div>
+
+                            <button
+                              type="button"
+                              onClick={openComplaintModal}
+                              className="w-full mt-3 min-h-[48px] px-4 py-2.5 bg-amber-50 border border-amber-200 rounded-2xl flex items-center justify-between text-left"
+                            >
+                              <div className="flex items-center gap-2.5">
+                                <Camera className="w-4 h-4 text-amber-700 shrink-0" />
+                                <div>
+                                  <p className="text-xs font-bold text-amber-950">
+                                    Report Site / Service Issue
+                                  </p>
+                                  <p className="text-[11px] text-amber-800">
+                                    Attach fault or site photos for quick resolution
+                                  </p>
+                                </div>
+                              </div>
+                              <ChevronRight className="w-4 h-4 text-amber-700 shrink-0" />
+                            </button>
                           </div>
 
                           {/* Builder Active Projects Preview */}
@@ -1713,27 +1949,48 @@ export const CustomerMobileApp: React.FC = () => {
                         <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5 text-xs">
                           <div className="flex items-center justify-between">
                             <h3 className="font-bold text-slate-900">
-                              Support & Complaints ({myComplaints.length})
+                              Support & Issues ({myComplaints.length})
                             </h3>
                             <button
                               type="button"
-                              onClick={() => setComplaintSheetOpen(true)}
-                              className="px-3 py-1.5 bg-amber-50 text-amber-800 font-semibold rounded-lg"
+                              onClick={openComplaintModal}
+                              className="px-3 py-1.5 bg-amber-50 text-amber-800 font-semibold rounded-lg inline-flex items-center gap-1"
                             >
-                              Raise Complaint
+                              <Camera className="w-3.5 h-3.5" />
+                              <span>Report + Photo</span>
                             </button>
                           </div>
-                          {myComplaints.map((c) => (
-                            <div key={c.id} className="pt-2 border-t border-slate-100 space-y-1">
-                              <div className="flex justify-between">
-                                <span className="font-mono font-semibold text-slate-900">
-                                  {c.id}
-                                </span>
-                                <StatusText status={c.status} />
+                          {myComplaints.map((c) => {
+                            const photos = c.photoUrls?.length
+                              ? c.photoUrls
+                              : c.photoUrl
+                                ? [c.photoUrl]
+                                : [];
+                            return (
+                              <div key={c.id} className="pt-2.5 border-t border-slate-100 space-y-2">
+                                <div className="flex justify-between">
+                                  <span className="font-mono font-semibold text-slate-900">
+                                    {c.id}
+                                    {c.projectOrSite ? ` · ${c.projectOrSite}` : ''}
+                                  </span>
+                                  <StatusText status={c.status} />
+                                </div>
+                                <p className="text-slate-600">{c.description}</p>
+                                {photos.length > 0 && (
+                                  <div className="grid grid-cols-2 gap-2">
+                                    {photos.map((url, idx) => (
+                                      <ImageWithFallback
+                                        key={idx}
+                                        src={url}
+                                        alt={`Issue photo ${idx + 1}`}
+                                        className="w-full h-20 object-cover rounded-xl border border-slate-200"
+                                      />
+                                    ))}
+                                  </div>
+                                )}
                               </div>
-                              <p className="text-slate-600">{c.description}</p>
-                            </div>
-                          ))}
+                            );
+                          })}
                         </div>
 
                         <button
@@ -1785,7 +2042,7 @@ export const CustomerMobileApp: React.FC = () => {
                     <div className="absolute inset-0 z-40 bg-slate-900/50 backdrop-blur-[1px] flex items-end">
                       <form
                         onSubmit={handleBookService}
-                        className="w-full bg-white rounded-t-3xl p-5 space-y-3.5 text-xs shadow-2xl"
+                        className="w-full bg-white rounded-t-3xl p-5 space-y-3 text-xs shadow-2xl max-h-[88%] overflow-y-auto"
                       >
                         <div className="w-10 h-1 bg-slate-300 rounded-full mx-auto" />
                         <div className="flex items-center justify-between">
@@ -1800,10 +2057,24 @@ export const CustomerMobileApp: React.FC = () => {
                             <X className="w-4 h-4" />
                           </button>
                         </div>
+                        {isBuilder && builderSiteOptions.length > 0 && (
+                          <select
+                            value={bookSiteKey}
+                            onChange={(e) => setBookSiteKey(e.target.value)}
+                            className="w-full min-h-[42px] px-3 bg-slate-50 border border-slate-200 rounded-xl"
+                          >
+                            <option value="">General Builder Address</option>
+                            {builderSiteOptions.map((s) => (
+                              <option key={s.key} value={s.key}>
+                                Site: {s.siteName}
+                              </option>
+                            ))}
+                          </select>
+                        )}
                         <select
                           value={selectedAddress}
                           onChange={(e) => setSelectedAddress(e.target.value)}
-                          className="w-full min-h-[44px] px-3 bg-slate-50 border border-slate-200 rounded-xl"
+                          className="w-full min-h-[42px] px-3 bg-slate-50 border border-slate-200 rounded-xl"
                         >
                           {(
                             customer.savedAddresses || [
@@ -1819,7 +2090,7 @@ export const CustomerMobileApp: React.FC = () => {
                           type="date"
                           value={bookDate}
                           onChange={(e) => setBookDate(e.target.value)}
-                          className="w-full min-h-[44px] px-3 bg-slate-50 border border-slate-200 rounded-xl"
+                          className="w-full min-h-[42px] px-3 bg-slate-50 border border-slate-200 rounded-xl"
                         />
                         <textarea
                           required
@@ -1829,9 +2100,15 @@ export const CustomerMobileApp: React.FC = () => {
                           placeholder={`Describe your ${bookCategory} work requirement...`}
                           className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl"
                         />
+                        {renderPhotoAttachmentField(
+                          bookPhotos,
+                          setBookPhotos,
+                          bookCategory,
+                          'Site / Work Photos (Optional)'
+                        )}
                         <button
                           type="submit"
-                          className="w-full min-h-[48px] bg-brand text-white rounded-xl font-semibold text-sm flex items-center justify-center gap-2"
+                          className="w-full min-h-[46px] bg-brand text-white rounded-xl font-semibold text-sm flex items-center justify-center gap-2"
                         >
                           <CalendarPlus className="w-4 h-4" />
                           <span>Confirm Service Booking</span>
@@ -1840,18 +2117,18 @@ export const CustomerMobileApp: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Bottom Sheet: Raise Complaint */}
+                  {/* Bottom Sheet: Raise Complaint / Issue */}
                   {complaintSheetOpen && (
                     <div className="absolute inset-0 z-40 bg-slate-900/50 backdrop-blur-[1px] flex items-end">
                       <form
                         onSubmit={handleComplaintSubmit}
-                        className="w-full bg-white rounded-t-3xl p-5 space-y-3.5 text-xs shadow-2xl"
+                        className="w-full bg-white rounded-t-3xl p-5 space-y-3 text-xs shadow-2xl max-h-[88%] overflow-y-auto"
                       >
                         <div className="w-10 h-1 bg-slate-300 rounded-full mx-auto" />
                         <div className="flex items-center justify-between">
                           <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
                             <AlertTriangle className="w-4 h-4 text-amber-600" />
-                            <span>Register Complaint</span>
+                            <span>Report Issue / Complaint</span>
                           </h3>
                           <button
                             type="button"
@@ -1867,7 +2144,7 @@ export const CustomerMobileApp: React.FC = () => {
                             onChange={(e) =>
                               setCompCategory(e.target.value as ServiceCategoryName)
                             }
-                            className="min-h-[44px] px-3 bg-slate-50 border border-slate-200 rounded-xl"
+                            className="min-h-[42px] px-3 bg-slate-50 border border-slate-200 rounded-xl"
                           >
                             <option value="Electrical">Electrical</option>
                             <option value="Lift">Lift</option>
@@ -1879,26 +2156,60 @@ export const CustomerMobileApp: React.FC = () => {
                             onChange={(e) =>
                               setCompPriority(e.target.value as 'Normal' | 'High' | 'Critical')
                             }
-                            className="min-h-[44px] px-3 bg-slate-50 border border-slate-200 rounded-xl"
+                            className="min-h-[42px] px-3 bg-slate-50 border border-slate-200 rounded-xl"
                           >
                             <option value="Normal">Normal</option>
                             <option value="High">High</option>
                             <option value="Critical">Critical</option>
                           </select>
                         </div>
+                        {isBuilder && builderSiteOptions.length > 0 && (
+                          <select
+                            value={compSiteLabel}
+                            onChange={(e) => setCompSiteLabel(e.target.value)}
+                            className="w-full min-h-[42px] px-3 bg-slate-50 border border-slate-200 rounded-xl"
+                          >
+                            <option value="">Select Construction Site (Optional)</option>
+                            {builderSiteOptions.map((s) => (
+                              <option key={s.key} value={s.siteName}>
+                                {s.siteName}
+                              </option>
+                            ))}
+                          </select>
+                        )}
+                        {myBookings.length > 0 && (
+                          <select
+                            value={compRelatedJobId}
+                            onChange={(e) => setCompRelatedJobId(e.target.value)}
+                            className="w-full min-h-[42px] px-3 bg-slate-50 border border-slate-200 rounded-xl"
+                          >
+                            <option value="">Related Service Job (Optional)</option>
+                            {myBookings.map((b) => (
+                              <option key={b.id} value={b.id}>
+                                {b.id} · {b.serviceCategory}
+                              </option>
+                            ))}
+                          </select>
+                        )}
                         <textarea
                           required
                           rows={2}
                           value={compDesc}
                           onChange={(e) => setCompDesc(e.target.value)}
-                          placeholder="Describe the issue..."
+                          placeholder="Describe the issue at your home or construction site..."
                           className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl"
                         />
+                        {renderPhotoAttachmentField(
+                          compPhotos,
+                          setCompPhotos,
+                          compCategory,
+                          'Attach Issue / Fault Photos'
+                        )}
                         <button
                           type="submit"
-                          className="w-full min-h-[48px] bg-brand text-white rounded-xl font-semibold text-sm"
+                          className="w-full min-h-[46px] bg-brand text-white rounded-xl font-semibold text-sm"
                         >
-                          Submit Complaint
+                          Submit Issue & Photos
                         </button>
                       </form>
                     </div>

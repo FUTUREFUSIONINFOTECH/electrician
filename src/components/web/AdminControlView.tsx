@@ -12,6 +12,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useSystem } from '../../context/SystemContext';
+import { ImageWithFallback } from '../shared/ImageWithFallback';
 import { formatINR, StatusText } from '../shared/StatusText';
 
 interface AdminControlViewProps {
@@ -337,20 +338,47 @@ export const AdminControlView: React.FC<AdminControlViewProps> = ({ onNavigateTa
           <div className="divide-y divide-slate-100">
             {state.complaints
               .filter((c) => c.status !== 'Resolved' && c.status !== 'Closed')
-              .map((cmp) => (
-                <div key={cmp.id} className="p-4 flex items-center justify-between gap-3 text-xs">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono font-semibold text-slate-900">{cmp.id}</span>
-                      <span aria-hidden="true">·</span>
-                      <StatusText status={cmp.status} />
+              .map((cmp) => {
+                const photos =
+                  cmp.photoUrls && cmp.photoUrls.length > 0
+                    ? cmp.photoUrls
+                    : cmp.photoUrl
+                      ? [cmp.photoUrl]
+                      : [];
+                return (
+                  <div key={cmp.id} className="p-4 flex items-center justify-between gap-3 text-xs">
+                    <div className="flex items-center gap-3 min-w-0">
+                      {photos.length > 0 && (
+                        <div className="relative shrink-0">
+                          <ImageWithFallback
+                            src={photos[0]}
+                            alt={`${cmp.id} issue photo`}
+                            className="w-11 h-11 rounded-lg object-cover border border-slate-200"
+                          />
+                          {photos.length > 1 && (
+                            <span className="absolute -bottom-1 -right-1 px-1 py-0.5 rounded bg-slate-900 text-white text-[10px] font-mono">
+                              +{photos.length - 1}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono font-semibold text-slate-900">{cmp.id}</span>
+                          <span aria-hidden="true">·</span>
+                          <StatusText status={cmp.status} />
+                        </div>
+                        <p className="font-medium text-slate-800 mt-0.5 truncate">
+                          {cmp.customerName}
+                          {cmp.projectOrSite ? ` · ${cmp.projectOrSite}` : ''}
+                        </p>
+                        <p className="text-slate-500 truncate">{cmp.description}</p>
+                      </div>
                     </div>
-                    <p className="font-medium text-slate-800 mt-0.5">{cmp.customerName}</p>
-                    <p className="text-slate-500 truncate">{cmp.description}</p>
+                    <span className="font-semibold text-red-700 shrink-0">{cmp.priority}</span>
                   </div>
-                  <span className="font-semibold text-red-700 shrink-0">{cmp.priority}</span>
-                </div>
-              ))}
+                );
+              })}
             {openComplaintsCount === 0 && (
               <div className="p-5 text-center text-xs text-slate-500">
                 No open customer escalations.

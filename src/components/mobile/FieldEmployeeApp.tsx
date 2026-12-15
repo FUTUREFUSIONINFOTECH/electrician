@@ -16,6 +16,7 @@ import {
   Upload,
   User,
   Wrench,
+  X,
 } from 'lucide-react';
 import { useSystem } from '../../context/SystemContext';
 import { DEMO_IMAGES } from '../../data/seedData';
@@ -50,6 +51,11 @@ export const FieldEmployeeApp: React.FC = () => {
 
   const [tab, setTab] = useState<EmpTab>('jobs');
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
+  const [lightboxPhoto, setLightboxPhoto] = useState<{
+    url: string;
+    caption: string;
+    meta: string;
+  } | null>(null);
   const [completionRemarks, setCompletionRemarks] = useState('');
   const [materialItem, setMaterialItem] = useState('');
   const [materialQty, setMaterialQty] = useState(1);
@@ -438,6 +444,12 @@ export const FieldEmployeeApp: React.FC = () => {
                             </p>
                           )}
                           <p className="text-xs text-slate-600">{selectedJob.serviceAddress}</p>
+                          <div className="p-2.5 bg-slate-50 border border-slate-100 rounded-xl text-xs text-slate-700 mt-1.5">
+                            <span className="font-semibold text-slate-900 block mb-0.5">
+                              Reported Work / Issue:
+                            </span>
+                            {selectedJob.workDescription}
+                          </div>
                           <p className="text-xs font-mono text-slate-800 pt-1">
                             Contact: {selectedJob.contactNumber}
                           </p>
@@ -480,11 +492,11 @@ export const FieldEmployeeApp: React.FC = () => {
                           )}
                         </div>
 
-                        {/* Step 2: Work Photos */}
+                        {/* Step 2: Customer Issue & Work Photos */}
                         <div className="p-4 bg-white border border-slate-200 rounded-2xl space-y-3">
                           <div className="flex items-center justify-between">
                             <span className="text-xs font-bold text-slate-900">
-                              2. Work Photos ({selectedJob.workPhotos.length})
+                              2. Issue & Work Photos ({selectedJob.workPhotos.length})
                             </span>
                             <button
                               type="button"
@@ -504,21 +516,47 @@ export const FieldEmployeeApp: React.FC = () => {
                           </div>
                           {selectedJob.workPhotos.length > 0 && (
                             <div className="grid grid-cols-2 gap-2">
-                              {selectedJob.workPhotos.map((p) => (
-                                <div
-                                  key={p.id}
-                                  className="border border-slate-200 rounded-xl overflow-hidden"
-                                >
-                                  <ImageWithFallback
-                                    src={p.url}
-                                    alt={p.caption}
-                                    className="w-full h-24 object-cover"
-                                  />
-                                  <p className="p-1.5 text-[11px] font-medium text-slate-700 truncate">
-                                    {p.stage} · {p.uploadedAt}
-                                  </p>
-                                </div>
-                              ))}
+                              {selectedJob.workPhotos.map((p) => {
+                                const isCustomerUpload =
+                                  p.uploadedBy.includes('Individual') ||
+                                  p.uploadedBy.includes('Builder');
+                                return (
+                                  <button
+                                    key={p.id}
+                                    type="button"
+                                    onClick={() =>
+                                      setLightboxPhoto({
+                                        url: p.url,
+                                        caption: p.caption,
+                                        meta: `${p.stage} · ${p.uploadedBy} (${p.uploadedAt})`,
+                                      })
+                                    }
+                                    className="text-left border border-slate-200 hover:border-blue-400 rounded-xl overflow-hidden"
+                                  >
+                                    <ImageWithFallback
+                                      src={p.url}
+                                      alt={p.caption}
+                                      className="w-full h-24 object-cover"
+                                    />
+                                    <div className="p-1.5 space-y-0.5">
+                                      <p
+                                        className={`text-[10px] font-semibold truncate ${
+                                          isCustomerUpload ? 'text-amber-700' : 'text-blue-700'
+                                        }`}
+                                      >
+                                        {isCustomerUpload ? 'Customer Photo' : `${p.stage} Photo`} ·{' '}
+                                        {p.uploadedAt}
+                                      </p>
+                                      <p className="text-[11px] font-medium text-slate-800 truncate">
+                                        {p.caption}
+                                      </p>
+                                      <p className="text-[10px] text-slate-500 truncate">
+                                        {p.uploadedBy}
+                                      </p>
+                                    </div>
+                                  </button>
+                                );
+                              })}
                             </div>
                           )}
                         </div>
@@ -1050,6 +1088,41 @@ export const FieldEmployeeApp: React.FC = () => {
           </div>
         </div>
       </div>
+      {lightboxPhoto && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4"
+          onClick={() => setLightboxPhoto(null)}
+        >
+          <div
+            className="bg-white rounded-xl max-w-xl w-full overflow-hidden shadow-2xl border border-slate-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-slate-900 truncate">
+                  {lightboxPhoto.caption}
+                </p>
+                <p className="text-xs text-slate-500 truncate">{lightboxPhoto.meta}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLightboxPhoto(null)}
+                className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"
+                aria-label="Close photo preview"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="bg-slate-900 flex items-center justify-center max-h-[70vh] overflow-hidden">
+              <ImageWithFallback
+                src={lightboxPhoto.url}
+                alt={lightboxPhoto.caption}
+                className="max-h-[70vh] w-auto object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
