@@ -117,10 +117,10 @@ export const DesktopMonitorFrame: React.FC<DesktopMonitorFrameProps> = ({
         </div>
       </div>
 
-      {/* Brushed Aluminum Monitor Stand Neck & Base */}
+      {/* Matte Black Monitor Stand Neck & Base */}
       <div aria-hidden="true" className="hidden sm:flex flex-col items-center">
-        <div className="w-28 h-10 bg-gradient-to-b from-slate-400 via-slate-300 to-slate-400 border-x border-slate-400/60" />
-        <div className="w-64 h-2.5 bg-gradient-to-r from-slate-300 via-slate-200 to-slate-300 rounded-t-md border border-slate-400/60 shadow-md" />
+        <div className="w-28 h-10 bg-gradient-to-b from-neutral-950 via-neutral-900 to-neutral-950 border-x border-neutral-800" />
+        <div className="w-64 h-2.5 bg-gradient-to-r from-neutral-950 via-neutral-800 to-neutral-950 rounded-t-md border border-neutral-800 shadow-lg" />
       </div>
     </div>
   );
